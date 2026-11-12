@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>任务三 · 综合创作 + 技术答辩 · 答题页</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f6f8fc;color:#1f2937}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 20px 60px}
+
+  .head{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);border-radius:20px;padding:34px 38px;color:#fff;box-shadow:0 12px 30px rgba(15,43,91,.3);margin-bottom:16px}
+  .head .badge{display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:12.5px;letter-spacing:2px;margin-bottom:14px}
+  .head h1{font-size:28px;line-height:1.5}
+  .head h1 b{color:#ffd166}
+  .head p{margin-top:12px;font-size:14px;color:#d9e3f5;line-height:2}
+  .head .who{margin-top:16px;font-size:13px;color:#b9cbe8}
+
+  .sec{background:#fff;border-radius:18px;padding:26px 30px;margin-bottom:22px;border:1px solid #e8ecf5;box-shadow:0 4px 14px rgba(31,41,55,.06);position:relative;overflow:hidden}
+  .sec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0f2b5b,#1d5bbf)}
+  .sec h2{font-size:19px;color:#111827;margin-bottom:6px}
+  .sec h2 small{display:block;font-size:12.5px;color:#9ca3af;font-weight:normal;margin-top:4px}
+  .sec p.txt{font-size:14px;color:#374151;line-height:2;margin-top:10px}
+  .sec p.txt b{color:#0f2b5b}
+  .sec code{background:#eef2ff;color:#1d4ed8;padding:1px 7px;border-radius:5px;font-family:Consolas,monospace;font-size:13px}
+
+  table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+  table.t th{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);color:#fff;text-align:left;padding:10px 14px;font-weight:600}
+  table.t th:first-child{border-radius:10px 0 0 10px}
+  table.t th:last-child{border-radius:0 10px 10px 0}
+  table.t td{padding:10px 14px;border-bottom:1px solid #eef1f7;line-height:1.9}
+  table.t tr:nth-child(even) td{background:#fafbff}
+  table.t td:first-child{color:#0f2b5b;font-weight:bold}
+  table.t td code{font-size:12.5px}
+
+  .code{background:#0f1b33;border-radius:10px;padding:16px 18px;margin-top:12px;overflow-x:auto}
+  .code code{display:block;font-family:Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.95;color:#d6e2f5;white-space:pre;background:none;padding:0}
+  .code .k{color:#ff9ecb}
+  .code .s{color:#ffd166}
+  .code .n{color:#8fe3ff}
+  .code .c{color:#63799b}
+  .code .b{color:#7fb4ff}
+
+  .round{border:1px solid #e8ecf5;border-radius:14px;padding:16px 18px;margin-top:14px;background:#fcfdff}
+  .round.bad{border-color:#fbd5d5;background:#fffafa}
+  .round.good{border-color:#bbf7d0;background:#f8fffb}
+  .round .rt{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .round .rt .tag{flex:none;font-size:12px;font-weight:bold;color:#fff;background:#ef4444;border-radius:999px;padding:4px 12px}
+  .round.good .rt .tag{background:#16a34a}
+  .round .rt h3{font-size:14.5px;color:#111827}
+  .round .rt .n{margin-left:auto;font-size:12px;color:#9ca3af}
+  .bubble{border-radius:12px;padding:12px 15px;font-size:13.5px;line-height:2}
+  .bubble.me{background:#eef4ff;color:#1e3a8a;border:1px solid #d8e4ff}
+  .bubble.ai{background:#fff;color:#374151;border:1px solid #e8ecf5;margin-top:8px}
+  .bubble .who{display:block;font-size:12px;font-weight:bold;color:#64748b;margin-bottom:5px}
+  .bubble ol,.bubble ul{margin:4px 0 0 20px}
+
+  .demo-box{background:#f4f7ff;border:1px dashed #c7d8f8;border-radius:14px;padding:18px;margin-top:16px}
+  .demo-box .dt{display:inline-block;font-size:12.5px;color:#0f2b5b;background:#e8f0ff;border:1px solid #c7d8f8;border-radius:999px;padding:4px 14px;margin-bottom:12px}
+  .sw{border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(15,43,91,.18);background:#0f1b33;outline:none}
+  .sw .swiper-slide{position:relative;height:270px;background:#0f1b33}
+  .sw .swiper-slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .sw .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 26px;color:#fff;background:linear-gradient(transparent,rgba(5,15,35,.85))}
+  .sw .cap h3{font-size:17px}
+  .sw .cap p{font-size:12.5px;color:#dbe6f8;margin-top:3px}
+  .sw .swiper-pagination-bullet{background:#fff;opacity:.45}
+  .sw .swiper-pagination-bullet-active{background:#e8890c;opacity:1;width:20px;border-radius:6px}
+  .sw .swiper-button-next,.sw .swiper-button-prev{width:42px;height:42px;border-radius:50%;background:rgba(15,43,91,.65);color:#fff;--swiper-navigation-size:16px}
+  .sw .swiper-button-next:hover,.sw .swiper-button-prev:hover{background:#e8890c}
+  .readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .readout span{font-family:Consolas,monospace;font-size:12.5px;color:#0f2b5b;background:#fff;border:1px solid #dbe4ff;border-radius:8px;padding:6px 12px}
+  .readout span b{color:#e8890c}
+  .keyhint{margin-top:10px;font-size:12.5px;color:#6b7280}
+  .keyhint kbd{display:inline-block;background:#fff;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-family:Consolas,monospace;font-size:12px;color:#0f2b5b;margin:0 2px}
+
+  .shot{margin-top:18px;text-align:center}
+  .shot img{max-width:100%;border-radius:12px;border:1px solid #e8ecf5;box-shadow:0 8px 22px rgba(31,41,55,.12)}
+  .shot figcaption{font-size:12.5px;color:#6b7280;margin-top:8px;line-height:1.9}
+  .shot figcaption b{color:#15803d}
+
+  .qa{border-left:3px solid #1d5bbf;padding:2px 0 2px 16px;margin-top:16px}
+  .qa h4{font-size:14px;color:#0f2b5b;margin-bottom:6px}
+  .qa p{font-size:13.5px;color:#374151;line-height:2}
+  .qa p b{color:#b45309}
+  .qa .mini{background:#f8fafc;border:1px solid #e8ecf5;border-radius:8px;padding:8px 12px;margin-top:8px;font-family:Consolas,monospace;font-size:12.5px;color:#1d4ed8}
+
+  .note{background:linear-gradient(135deg,#fffbea,#fff6db);border:1px solid #fde68a;border-left:4px solid #e8890c;border-radius:12px;padding:14px 18px;margin-top:16px}
+  .note p{font-size:13.5px;color:#7c5e10;line-height:2}
+  .note b{color:#b45309}
+
+  .back{text-align:center;margin-top:26px}
+  .back a{display:inline-block;text-decoration:none;color:#0f2b5b;font-size:14px;font-weight:bold;background:#fff;border:1px solid #dbe4ff;border-radius:999px;padding:10px 26px;transition:transform .2s,box-shadow .2s;margin:0 5px}
+  .back a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,43,91,.15)}
+  footer{text-align:center;margin-top:30px;color:#9ca3af;font-size:12.5px;line-height:2}
+
+  @media (max-width:700px){
+    .head{padding:26px 20px}
+    .head h1{font-size:22px}
+    .sec{padding:22px 18px}
+    .sw .swiper-slide{height:200px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <span class="badge">任 务 三 · 综 合 创 作 + 技 术 答 辩</span>
+    <h1>第六件展品 + 一个超纲能力：<b>爱达·魔都号 × 键盘控制</b></h1>
+    <p>两件事：① 为光影展添加第六件展品<b style="color:#ffd166">爱达·魔都号</b>（首艘国产大型邮轮，2024 年 1 月首航），
+      AI 生成 16:9 图片、slide 结构完整；② 加一个课堂没讲过的 Swiper 能力——
+      本页选择 <b style="color:#ffd166">keyboard 键盘控制</b>。</p>
+    <div class="who">姓名 / 学号：________　·　高级网页设计 · 2026-2027-1</div>
+  </div>
+
+  <!-- 1 选择理由 -->
+  <div class="sec">
+    <h2>一、为什么选 keyboard<small>四个候选项里，只有它不破坏页面原本的浏览体验</small></h2>
+    <table class="t">
+      <thead><tr><th style="width:22%">候选能力</th><th>优点</th><th style="width:44%">我的顾虑</th></tr></thead>
+      <tbody>
+        <tr><td>keyboard 键盘</td><td>零结构改动、只看页面就能答辩、适合展馆/大屏演示</td><td>只有一处坑：不加 <code>onlyInViewport</code> 时，用户滚到页面别处按方向键也会被轮播截走</td></tr>
+        <tr><td>mousewheel 滚轮</td><td>切换手感顺滑</td><td>会抢走整页滚动，学生机上一滚就"卡"在轮播里，不想为了加分牺牲浏览体验</td></tr>
+        <tr><td>zoom 双击缩放</td><td>看图最直观</td><td>要和 creative / cube 等 3D 效果叠加，容易冲突；演示四本来就能切 7 种效果，风险大</td></tr>
+        <tr><td>parallax 视差</td><td>画面最有层次</td><td>必须给每个子元素配 <code>data-swiper-parallax</code>，HTML 改动最多，和"结构完整"的要求叠在一起容易乱</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <p><b>结论：</b>选 keyboard。它只新增 1 行配置，却能在展馆大屏、无鼠标的展示机上直接用方向键讲解——
+      加分点不在"花哨"，在<b>用最小的改动换来一个新的可用场景</b>，而且答辩时每行配置都能讲清。</p>
+    </div>
+  </div>
+
+  <!-- 2 AI 对话记录 -->
+  <div class="sec">
+    <h2>二、与 AI 的关键对话记录<small>提示词 + 重要往返（两轮）</small></h2>
+
+    <div class="round bad">
+      <div class="rt">
+        <span class="tag">第 1 轮</span>
+        <h3>学生（我）</h3>
+        <span class="n">需求含糊，没给约束</span>
+      </div>
+      <div class="bubble me">
+        我在做一个"大国重器"轮播，只有 5 张图。帮我加一件新展品"爱达·魔都号"，
+        再加一个 Swiper 的进阶功能，让页面更高级一点。
+      </div>
+      <div class="bubble ai">
+        <span class="who">AI 回答（第一次）</span>
+        可以这样加一张幻灯片：
+        <div class="code"><code><span class="b">&lt;div</span> <span class="s">class</span>=<span class="s">"swiper-slide"</span><span class="b">&gt;</span>
+  <span class="b">&lt;img</span> <span class="s">src</span>=<span class="s">"https://example.com/aida.jpg"</span> <span class="s">alt</span>=<span class="s">"爱达·魔都号"</span><span class="b">&gt;</span>
+<span class="b">&lt;/div&gt;</span></code></div>
+        进阶功能推荐加滚轮切换：
+        <div class="code"><code><span class="k">var</span> swiper = <span class="k">new</span> <span class="n">Swiper</span>(<span class="s">'.swiper'</span>, {
+  mousewheel: <span class="k">true</span>
+});</code></div>
+      </div>
+      <div class="bubble me" style="margin-top:8px">
+        <span class="who">我的判断（不直接采用）</span>
+        <ol>
+          <li>图片是 <code>example.com</code> 外链，打开就是 404——要求是"图片用 AI 生成（横版 16:9）"；</li>
+          <li>slide 只有一张图，没有标题和说明，而我的展品都有 <code>wy-cap</code> 浮层，结构不完整；</li>
+          <li><code>mousewheel: true</code> 没有 <code>releaseOnEdges</code> 之类的边界设置，会把整页滚动抢走；</li>
+          <li>只说了"更高级"，没说明要加在哪几个演示里——我有 4 个演示，每个都该有这件新展品。</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="round good">
+      <div class="rt">
+        <span class="tag">第 2 轮</span>
+        <h3>学生（我，带约束重问）</h3>
+        <span class="n">补齐 4 条约束</span>
+      </div>
+      <div class="bubble me">
+        按我的页面重新给方案，满足这些硬性条件：<br>
+        ① 新展品叫「爱达·魔都号」，说明写"2024 年 1 月首航 · 首艘国产大型邮轮"；<br>
+        ② slide 结构必须和现有的一致：<code>&lt;div class="swiper-slide"&gt;</code> 里放 <code>&lt;img&gt;</code> + <code>&lt;div class="wy-cap"&gt;</code>（h3 + p），图片用本地文件 <code>swiper-imgs/aida.jpg</code>；<br>
+        ③ 新增能力改用 <b>keyboard</b>，不要 mousewheel，并且必须限制只在轮播可见时响应；<br>
+        ④ 给出能直接粘进 <code>createSwiper4()</code> 的配置片段，并逐行解释每个参数。
+      </div>
+      <div class="bubble ai">
+        <span class="who">AI 回答（第二次）</span>
+        <div class="code"><code><span class="c">// ① ② 幻灯片结构（与现有展品完全一致）</span>
+<span class="b">&lt;div</span> <span class="s">class</span>=<span class="s">"swiper-slide"</span><span class="b">&gt;</span>
+  <span class="b">&lt;img</span> <span class="s">src</span>=<span class="s">"swiper-imgs/aida.jpg"</span> <span class="s">alt</span>=<span class="s">"爱达·魔都号"</span><span class="b">&gt;</span>
+  <span class="b">&lt;div</span> <span class="s">class</span>=<span class="s">"wy-cap"</span><span class="b">&gt;</span>
+    <span class="b">&lt;h3&gt;</span>爱达·魔都号<span class="b">&lt;/h3&gt;</span>
+    <span class="b">&lt;p&gt;</span>2024 年 1 月首航 · 首艘国产大型邮轮<span class="b">&lt;/p&gt;</span>
+  <span class="b">&lt;/div&gt;</span>
+<span class="b">&lt;/div&gt;</span>
+
+<span class="c">// ③ ④ 键盘控制（写在 createSwiper4 的配置里）</span>
+keyboard: { enabled: <span class="k">true</span>, onlyInViewport: <span class="k">true</span> }</code></div>
+        <b>参数解释：</b><br>
+        · <code>enabled: true</code> —— 打开键盘控制，响应 ← → 方向键；<br>
+        · <code>onlyInViewport: true</code> —— 只有轮播进入可视区域才响应键盘，页面滚到别处时不会误触；<br>
+        · 默认还支持 PageUp / PageDown（由 <code>pageUpDown</code> 控制，默认 true），可以用 <code>pageUpDown: false</code> 关掉。
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 代码 -->
+  <div class="sec">
+    <h2>三、最终写进页面的代码<small>4 个演示各加一张展品 + 演示四加 keyboard</small></h2>
+    <div class="code"><code><span class="c">/* 演示四：初始化里追加 keyboard（任务三新增） */</span>
+<span class="k">function</span> createSwiper4(effect) {
+  swiper4 = <span class="k">new</span> <span class="n">Swiper</span>(<span class="s">'#wySw4'</span>, {
+    loop: <span class="k">true</span>,
+    effect: effect,
+    speed: <span class="n">800</span>,
+    creativeEffect: { <span class="c">/* …任务二… */</span> },
+    autoplay: { delay: <span class="n">3200</span>, disableOnInteraction: <span class="k">false</span> },
+    pagination: { el: <span class="s">'#wyPag4'</span>, clickable: <span class="k">true</span> },
+    keyboard: { enabled: <span class="k">true</span>, onlyInViewport: <span class="k">true</span> }  <span class="c">// ← 本次新增</span>
+  });
+}</code></div>
+    <p class="txt">四个演示（最小轮播 / 分页导航 / 自动播放 / 效果实验台）现在都是 <b>6 张幻灯片</b>：
+      天宫、复兴号、C919、奋斗者号、FAST、<b>爱达·魔都号</b>，新展品结构与其余五件完全一致。</p>
+  </div>
+
+  <!-- 4 验证 -->
+  <div class="sec">
+    <h2>四、效果验证<small>点击轮播区域后按 ← → 键，或用箭头、圆点切换</small></h2>
+    <div class="demo-box">
+      <span class="dt">🎛️ 六件展品 + keyboard 实际运行</span>
+      <div class="sw swiper" id="wySw4k" tabindex="0">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <img src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站">
+            <div class="cap"><h3>天宫空间站</h3><p>第 1 件 · 2022 年全面建成</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组">
+            <div class="cap"><h3>复兴号动车组</h3><p>第 2 件 · 350 km/h</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/c919_1.jpg" alt="C919大飞机">
+            <div class="cap"><h3>C919 大飞机</h3><p>第 3 件 · 2023 年商业首航</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号">
+            <div class="cap"><h3>奋斗者号</h3><p>第 4 件 · 10909 米</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/fast_1.jpg" alt="中国天眼">
+            <div class="cap"><h3>中国天眼 FAST</h3><p>第 5 件 · 500 米口径</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/aida.jpg" alt="爱达·魔都号">
+            <div class="cap"><h3>爱达·魔都号</h3><p>第 6 件 · 2024 年 1 月首航 · 首艘国产大型邮轮</p></div>
+          </div>
+        </div>
+        <div class="swiper-pagination" id="wyPag4k"></div>
+        <div class="swiper-button-prev" id="wyPrev4k"></div>
+        <div class="swiper-button-next" id="wyNext4k"></div>
+      </div>
+      <div class="keyhint">先点一下轮播（让它获得焦点），再按 <kbd>←</kbd> <kbd>→</kbd> 试试。</div>
+      <div class="readout">
+        <span>幻灯片总数：<b id="roTotal">—</b></span>
+        <span>当前展品：<b id="roName">—</b></span>
+        <span>键盘已切换：<b id="roKey">0</b> 次</span>
+      </div>
+    </div>
+
+    <figure class="shot">
+      <img src="task3-imgs/verify.png" alt="第六件展品爱达·魔都号展示截图">
+      <figcaption><b>截图说明：</b>第 6 件展品「爱达·魔都号」已进入轮播，圆点变为 6 个；右侧读数为键盘切换次数。<br>
+      <b>一句话结论：</b>新展品结构完整、AI 生成的 16:9 图片正常显示，<code>keyboard</code> 可按方向键切换。</figcaption>
+    </figure>
+  </div>
+
+  <!-- 5 答辩 -->
+  <div class="sec">
+    <h2>五、答辩四连问<small>现场随机抽人投屏，按这四点准备</small></h2>
+
+    <div class="qa">
+      <h4>Q1：这段代码什么意思？</h4>
+      <p><code>keyboard: { enabled: true, onlyInViewport: true }</code>：打开键盘控制，用户在页面上按 ← → ，
+        轮播就切上一张 / 下一张；<code>onlyInViewport</code> 限定只有轮播出现在可视区域时才响应，
+        避免用户已经滚到页面底部还在按方向键，结果轮播在屏幕外偷偷翻页。</p>
+      <div class="mini">keyboard: { enabled: true, onlyInViewport: true, pageUpDown: false }  // pageUpDown 可关掉 PgUp/PgDn</div>
+    </div>
+
+    <div class="qa">
+      <h4>Q2：AI 第一次给的哪里不对、你改了什么？</h4>
+      <p>三处：<b>①</b> 图片给的是 <code>example.com</code> 外链（必然 404），改成 AI 生成本地 16:9 图 <code>swiper-imgs/aida.jpg</code>；
+        <b>②</b> slide 只有一个 <code>&lt;img&gt;</code>，缺 <code>wy-cap</code> 浮层，结构与其他展品不一致，补齐 h3 + p；
+        <b>③</b> 进阶功能推荐了 <code>mousewheel: true</code>，会抢走整页滚动，改成 <code>keyboard</code> 并加
+        <code>onlyInViewport</code>。另外它只往一个演示里加，我改成了 4 个演示都加。</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q3：新参数的作用？</h4>
+      <p><code>enabled</code> 控制开关；<code>onlyInViewport</code> 控制"什么时候才算数"（仅轮播可见时）；
+        <code>pageUpDown</code> 控制是否同时响应 PgUp / PgDn（默认 true）；底层是给 <code>document</code> 绑 <code>keydown</code>，
+        所以要先点一下页面，键盘事件才有目标。</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q4：现场把 delay 改成指定值并解释预期变化</h4>
+      <p>假设老师要求改成 <b>5000</b>：<code>autoplay: { delay: 3200 }</code> → <code>delay: 5000</code>，
+        预期每张展品停留时间从 3.2 秒变成 5 秒，<b>切换次数在同一时间段内明显减少</b>。
+        注意两点：<b>①</b> delay 是初始化参数，页面已经跑起来后改数字不会立刻生效，必须先
+        <code>destroy()</code> 再 <code>new Swiper()</code>（我的效果按钮就是这么做的）；
+        <b>②</b> delay 不要小于 <code>speed</code>（800ms），否则动画还没播完就被下一张打断，看起来像卡住。</p>
+      <div class="mini">autoplay: { delay: 5000, disableOnInteraction: false }  // 改后需销毁重建才生效</div>
+    </div>
+  </div>
+
+  <div class="back">
+    <a href="swiper-task.html">← 返回课程页</a>
+    <a href="task2.html">← 任务二答案</a>
+    <a href="task1.html">← 任务一答案</a>
+  </div>
+
+  <footer>任务三 · 综合创作 + 技术答辩 · 高级网页设计 · 2026-2027-1</footer>
+</div>
+
+<script>
+  var swiper4k = new Swiper('#wySw4k', {
+    loop: true,
+    speed: 700,
+    autoplay: { delay: 5000, disableOnInteraction: false },
+    pagination: { el: '#wyPag4k', clickable: true },
+    navigation: { nextEl: '#wyNext4k', prevEl: '#wyPrev4k' },
+    keyboard: { enabled: true, onlyInViewport: true }
+  });
+
+  var keyTicks = 0;
+  var names = ['天宫空间站', '复兴号动车组', 'C919 大飞机', '奋斗者号', '中国天眼 FAST', '爱达·魔都号'];
+
+  function paintK() {
+    var idx = swiper4k.realIndex % 6;
+    document.getElementById('roTotal').textContent = document.querySelectorAll('#wySw4k .swiper-slide:not(.swiper-slide-duplicate)').length + ' 张';
+    document.getElementById('roName').textContent = names[idx] + '（第 ' + (idx + 1) + ' 件）';
+    document.getElementById('roKey').textContent = keyTicks;
+  }
+  swiper4k.on('slideChange', paintK);
+
+  /* 只统计真正由键盘触发的切换 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var rect = document.getElementById('wySw4k').getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) keyTicks++;
+  });
+
+  paintK();
+</script>
+</body>
+</html>
