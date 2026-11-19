@@ -83,6 +83,7 @@
   .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
   .shot{background:#fbfcff;border:1px solid #e8ecf5;border-radius:14px;padding:12px;text-align:center}
   .shot img{width:100%;border-radius:10px;border:1px solid #e8ecf5;display:block}
+  .shot video{width:auto;max-width:100%;max-height:520px;margin:0 auto;border-radius:10px;border:1px solid #e8ecf5;display:block;background:#000}
   .shot figcaption{font-size:12px;color:#6b7280;line-height:1.8;margin-top:8px;text-align:left}
   .shot figcaption b{color:#15803d}
 
@@ -301,6 +302,15 @@
       <img src="mobile-imgs/mobile-gesture.png" alt="任务二 手势卡片页运行截图：麻婆豆腐卡片，底部显示第 2/4 张">
       <figcaption><b>图 2 · 任务二实际运行截图。</b>截图时点击“下一道”切到第 2 张“麻婆豆腐”，底部显示“第 2/4 张”与 4 个圆点；
         运行无控制台报错，点击“下一道”与横滑均能正常切换。</figcaption>
+    </figure>
+
+    <!-- 真机录屏：手势卡片操作 -->
+    <figure class="shot">
+      <video src="mobile-imgs/touch-demo.mp4" controls playsinline preload="metadata">
+        你的浏览器不支持 HTML5 视频，请<a href="mobile-imgs/touch-demo.mp4">点此下载观看</a>。
+      </video>
+      <figcaption><b>录屏 · 任务二真机操作。</b>在手机上左右滑动切换美食卡片：卡片跟手移动，
+        松手后按 40px 阈值判定翻页，并带 0.3s 过渡；底部“第 x/4 张”与圆点同步更新。</figcaption>
     </figure>
   </section>
 
