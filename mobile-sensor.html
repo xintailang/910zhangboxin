@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+  文件：mobile-sensor.html
+  任务：课堂实践 · 任务四（⭐⭐⭐⭐）摇一摇彩蛋：抽今日菜谱
+  作者：张博鑫
+  学号：24001010910
+  课程：高级网页设计 · 2026—2027 学年第一学期
+  说明：原生 HTML + CSS + JS，无任何外部依赖；传感器必须在真机上测试。
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>摇一摇 · 今日菜谱 · 张博鑫</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%,#1b3f74 0%,#0c1730 55%,#070d18 100%);
+    color:#eaf1ff;min-height:100vh;
+  }
+  .wy_wrap{max-width:520px;margin:0 auto;padding:16px 16px 36px}
+
+  .wy_head{
+    background:linear-gradient(135deg,#0f2b5b,#1d5bbf);
+    border-radius:18px;padding:20px 22px;color:#fff;
+    box-shadow:0 12px 30px rgba(6,20,48,.5);margin-bottom:14px;
+  }
+  .wy_head .wy_badge{
+    display:inline-block;padding:4px 12px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    font-size:11.5px;letter-spacing:2px;margin-bottom:9px;
+  }
+  .wy_head h1{font-size:20px;line-height:1.5}
+  .wy_head h1 b{color:#ffd166}
+  .wy_head p{margin-top:8px;font-size:12.5px;color:#d9e3f5;line-height:1.9}
+  .wy_head .wy_who{margin-top:9px;font-size:11.5px;color:#b9cbe8}
+
+  /* ---------- 状态 ---------- */
+  .wy_status{
+    display:flex;align-items:center;gap:8px;justify-content:center;
+    font-size:12.5px;color:#9fb8dd;margin-bottom:12px;
+  }
+  .wy_status i{
+    width:8px;height:8px;border-radius:50%;background:#f59e0b;display:block;
+    box-shadow:0 0 0 4px rgba(245,158,11,.15);
+  }
+  .wy_status.wy_ok i{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.16)}
+  .wy_status.wy_bad i{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.16)}
+
+  /* ---------- 摇一摇舞台 ---------- */
+  .wy_stage{
+    position:relative;border-radius:22px;overflow:hidden;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(120,170,255,.16);
+    padding:26px 22px 24px;text-align:center;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .wy_glow{
+    position:absolute;left:50%;top:6px;transform:translateX(-50%);
+    width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(29,91,191,.45),transparent 65%);
+    pointer-events:none;
+  }
+  .wy_plate{
+    position:relative;width:170px;height:170px;margin:2px auto 16px;
+    border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#2b4d80,#12233d 70%);
+    border:1px solid rgba(140,185,255,.3);
+    box-shadow:0 16px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .wy_plate .wy_food{font-size:70px;line-height:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+  .wy_plate.wy_shake{animation:wy_shake .55s ease}
+  .wy_plate.wy_pop .wy_food{animation:wy_pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes wy_shake{
+    0%,100%{transform:translateX(0) rotate(0)}
+    15%{transform:translateX(-9px) rotate(-4deg)}
+    30%{transform:translateX(8px) rotate(4deg)}
+    45%{transform:translateX(-7px) rotate(-3deg)}
+    60%{transform:translateX(6px) rotate(3deg)}
+    78%{transform:translateX(-3px) rotate(-1deg)}
+  }
+  @keyframes wy_pop{
+    0%{transform:scale(.55);opacity:.2}
+    60%{transform:scale(1.12);opacity:1}
+    100%{transform:scale(1)}
+  }
+
+  .wy_plate-tip{font-size:12.5px;color:#8fa8cc;letter-spacing:.5px}
+  .wy_result{margin-top:14px;min-height:96px}
+  .wy_dish{
+    font-family:"Songti SC","SimSun",Georgia,serif;
+    font-size:28px;letter-spacing:2px;color:#fff;line-height:1.4;
+  }
+  .wy_dish.wy_new{animation:wy_up .45s ease}
+  @keyframes wy_up{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:none}
+  }
+  .wy_desc{font-size:13px;color:#a9c0e2;line-height:1.9;margin-top:8px;padding:0 8px}
+  .wy_meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .wy_meta span{
+    font-size:11.5px;color:#cfe0ff;padding:4px 12px;border-radius:999px;
+    background:rgba(29,91,191,.28);border:1px solid rgba(120,170,255,.25);
+  }
+  .wy_placeholder{font-size:13.5px;color:#7f97ba;line-height:1.9;padding-top:18px}
+
+  /* ---------- 按钮 ---------- */
+  .wy_btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .wy_btn{
+    width:100%;padding:13px 0;border-radius:13px;border:none;cursor:pointer;
+    font-family:inherit;font-size:14.5px;font-weight:bold;letter-spacing:.5px;
+    transition:transform .15s,box-shadow .2s,background .2s;
+  }
+  .wy_btn.wy_primary{
+    background:linear-gradient(135deg,#e8890c,#f6b23c);color:#3a2200;
+    box-shadow:0 10px 24px rgba(232,137,12,.32);
+  }
+  .wy_btn.wy_primary:active{transform:scale(.98);box-shadow:0 6px 14px rgba(232,137,12,.28)}
+  .wy_btn.wy_ghost{
+    background:rgba(255,255,255,.06);color:#cfe0ff;
+    border:1px solid rgba(120,170,255,.28);
+  }
+  .wy_btn.wy_ghost:active{background:rgba(29,91,191,.3)}
+  .wy_btn[hidden]{display:none}
+
+  .wy_unsupported{
+    display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);
+    border-radius:12px;padding:12px 14px;font-size:12.5px;color:#ffc7c7;
+    line-height:1.8;margin-top:14px;text-align:left;
+  }
+  .wy_unsupported.wy_show{display:block}
+
+  /* ---------- 说明 ---------- */
+  .wy_note{
+    background:rgba(255,255,255,.05);border:1px solid rgba(120,170,255,.16);
+    border-radius:16px;padding:18px 20px;margin-top:16px;
+    font-size:12.8px;color:#b9cbe5;line-height:1.95;
+  }
+  .wy_note h3{font-size:14.5px;color:#ffd166;margin-bottom:8px}
+  .wy_note code{background:#1b2c49;color:#8fe3ff;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:12px}
+  .wy_note ul{margin:6px 0 0 18px}
+  .wy_note li{margin-bottom:5px}
+  .wy_note li b{color:#fff}
+  .wy_back{text-align:center;margin-top:20px}
+  .wy_back a{
+    display:inline-block;text-decoration:none;color:#cfe0ff;font-size:13px;font-weight:bold;
+    background:rgba(255,255,255,.06);border:1px solid rgba(120,170,255,.28);
+    border-radius:999px;padding:10px 22px;transition:transform .2s,background .2s;
+  }
+  .wy_back a:hover{transform:translateY(-2px);background:rgba(29,91,191,.3)}
+  footer{text-align:center;margin-top:20px;color:#5f7395;font-size:11.5px}
+
+  @media (max-width:420px){
+    .wy_plate{width:150px;height:150px}
+    .wy_plate .wy_food{font-size:60px}
+    .wy_dish{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wy_wrap">
+
+  <header class="wy_head">
+    <span class="wy_badge">任 务 四 · 摇 一 摇 彩 蛋</span>
+    <h1>摇一摇手机，抽<b>今日菜谱</b></h1>
+    <p>连续摇动手机即可抽一道菜；触发后 1.5 秒冷却，避免一次摇动重复出结果。</p>
+    <div class="wy_who">姓名 / 学号：张博鑫 / 24001010910　·　高级网页设计 · 2026-2027-1</div>
+  </header>
+
+  <div class="wy_status" id="wyStatus">
+    <i></i><span id="wyStatusText">正在检测传感器…</span>
+  </div>
+
+  <div class="wy_stage">
+    <div class="wy_glow"></div>
+
+    <div class="wy_plate" id="wyPlate">
+      <span class="wy_food" id="wyFood">🍽️</span>
+    </div>
+    <div class="wy_plate-tip" id="wyPlateTip">摇一摇手机，抽今日菜谱</div>
+
+    <div class="wy_result" id="wyResult">
+      <div class="wy_placeholder">还没有结果，摇一摇手机试试～<br>没有传感器？点下面的“点我抽一次”。</div>
+    </div>
+
+    <div class="wy_unsupported" id="wyUnsupported">
+      当前设备不支持重力感应（或没有授权），已自动切换为按钮模式。
+      请用手机打开本页，或直接点击下方按钮抽取。
+    </div>
+
+    <div class="wy_btns">
+      <button class="wy_btn wy_primary" type="button" id="wyShakeBtn" hidden>摇一摇</button>
+      <button class="wy_btn wy_ghost" type="button" id="wyFallbackBtn">点我抽一次（降级）</button>
+    </div>
+  </div>
+
+  <section class="wy_note">
+    <h3>为什么必须做降级？</h3>
+    <ul>
+      <li>桌面浏览器、部分安卓机、旧系统<b>根本收不到 devicemotion</b>，不降级就是永远“转圈”或一片空白。</li>
+      <li>iOS 13+ 要求<b>用户手势</b>内调用 <code>DeviceMotionEvent.requestPermission()</code>，用户拒绝后也必须能用。</li>
+      <li>传感器事件里 <code>accelerationIncludingGravity</code> 可能为 <code>null</code>，所以代码里同时校验“事件是否来”和“数据是否有值”。</li>
+      <li>降级按钮让功能在任何设备上都能演示，答辩时也能说明“我考虑了无传感器分支”。</li>
+    </ul>
+    <h3 style="margin-top:14px">acceleration 与 accelerationIncludingGravity 的区别</h3>
+    <ul>
+      <li><code>acceleration</code>：<b>去掉重力</b>后的纯运动加速度，静止放桌上接近 0。</li>
+      <li><code>accelerationIncludingGravity</code>：<b>包含重力</b>，静止时约等于 9.8 m/s²（方向指向地心），摇动时数值会明显增大。</li>
+      <li>本页用后者：静止约 9.8，摇动时合成值超过阈值 18 才判定为摇动，阈值更直观。</li>
+    </ul>
+  </section>
+
+  <div class="wy_back">
+    <a href="mobile-tasks.html">查看任务四答题与验证 →</a>
+  </div>
+
+  <footer>张博鑫 · 24001010910 · 高级网页设计课堂实践</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ DOM ============ */
+  var wy_statusEl  = document.getElementById('wyStatus');
+  var wy_statusTxt = document.getElementById('wyStatusText');
+  var wy_plate     = document.getElementById('wyPlate');
+  var wy_foodEl    = document.getElementById('wyFood');
+  var wy_plateTip  = document.getElementById('wyPlateTip');
+  var wy_resultEl  = document.getElementById('wyResult');
+  var wy_unsupported = document.getElementById('wyUnsupported');
+  var wy_shakeBtn  = document.getElementById('wyShakeBtn');
+  var wy_fallbackBtn = document.getElementById('wyFallbackBtn');
+
+  /* ============ 菜谱数据 ============ */
+  var wy_menu = [
+    { icon:'🦆', name:'北京烤鸭', desc:'果木炭火烤制，皮脆肉嫩，片皮卷饼配甜面酱。', tags:['京菜','硬菜'] },
+    { icon:'🌶️', name:'麻婆豆腐', desc:'麻辣烫香酥嫩鲜，一勺红油拌饭能吃两碗。', tags:['川菜','下饭'] },
+    { icon:'🐔', name:'白切鸡', desc:'清远鸡浸熟过冰水，皮爽肉滑，蘸姜葱蓉最香。', tags:['粤菜','清淡'] },
+    { icon:'🍜', name:'兰州牛肉面', desc:'一清二白三红四绿五黄，手工拉面配清汤牛肉。', tags:['面食','热乎'] },
+    { icon:'🥟', name:'三鲜水饺', desc:'皮薄馅大，虾仁、猪肉、韭菜一口爆汁。', tags:['家常','管饱'] },
+    { icon:'🐟', name:'酸菜鱼', desc:'酸辣开胃，鱼片滑嫩，汤底能泡两碗米饭。', tags:['川菜','开胃'] },
+    { icon:'🍲', name:'潮汕牛肉火锅', desc:'现切黄牛肉八秒涮熟，沙茶酱是灵魂。', tags:['潮汕','聚餐'] },
+    { icon:'🥘', name:'黄焖鸡米饭', desc:'鸡腿肉焖到入味，土豆软糯，汤汁拌饭一绝。', tags:['快餐','省事'] }
+  ];
+
+  /* ============ 状态：全部 wy_ 前缀 ============ */
+  var wy_lastShakeAt = 0;         // 上次触发时间
+  var WY_THRESHOLD = 18;          // 合成加速度阈值（静止约 9.8）
+  var WY_COOLDOWN = 1500;         // 冷却 1.5 秒
+  var wy_hasData = false;         // 是否真的收到过有效数据
+  var wy_listening = false;       // 是否已成功挂载监听
+  var wy_dataTimer = null;        // 无数据检测定时器
+  var wy_resultTimer = null;
+
+  /* ============ 工具函数 ============ */
+  function wy_setStatus(type, text) {
+    wy_statusEl.className = 'wy_status' + (type ? ' ' + type : '');
+    wy_statusTxt.textContent = text;
+  }
+
+  // 显示“当前设备不支持”，并确保降级按钮可用
+  function wy_showUnsupported() {
+    wy_hasData = false;
+    wy_unsupported.classList.add('wy_show');
+    wy_setStatus('wy_bad', '当前设备不支持，请用手机打开');
+    wy_plateTip.textContent = '点击下方按钮抽取今日菜谱';
+    wy_fallbackBtn.textContent = '点我抽一次';
+    wy_shakeBtn.hidden = true;
+  }
+
+  // 随机抽一道菜并播放弹出动画
+  function wy_draw() {
+    var wy_now = Date.now();
+    // 冷却：1.5 秒内重复摇动直接忽略（一次摇动会连续触发几十次 devicemotion）
+    if (wy_now - wy_lastShakeAt < WY_COOLDOWN) return;
+    wy_lastShakeAt = wy_now;
+
+    var wy_item = wy_menu[Math.floor(Math.random() * wy_menu.length)];
+
+    // 换图 + 弹出动画
+    wy_foodEl.textContent = wy_item.icon;
+    wy_plate.classList.remove('wy_pop');
+    void wy_plate.offsetWidth;          // 强制重排，让动画可以重复播放
+    wy_plate.classList.add('wy_pop');
+
+    // 结果文字
+    wy_resultEl.innerHTML =
+      '<div class="wy_dish wy_new">' + wy_item.name + '</div>' +
+      '<p class="wy_desc">' + wy_item.desc + '</p>' +
+      '<div class="wy_meta">' +
+        wy_item.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') +
+      '</div>';
+
+    wy_plateTip.textContent = '今日菜谱已抽取 · 再摇一次换一道';
+    wy_setStatus('wy_ok', '摇动已识别 · 冷却 1.5 秒');
+
+    // 冷却结束后恢复状态文案
+    clearTimeout(wy_resultTimer);
+    wy_resultTimer = setTimeout(function () {
+      if (wy_hasData) wy_setStatus('wy_ok', '传感器已就绪 · 摇一摇抽取');
+    }, WY_COOLDOWN);
+  }
+
+  // 摇动时的视觉反馈（只有冷却结束才播放）
+  function wy_playShake() {
+    wy_plate.classList.remove('wy_shake');
+    void wy_plate.offsetWidth;
+    wy_plate.classList.add('wy_shake');
+  }
+
+  /* ============ 传感器处理 ============ */
+  function wy_onMotion(e) {
+    var wy_acc = e.accelerationIncludingGravity;
+
+    // 设备可能返回 null：标记为不支持，但不报错
+    if (!wy_acc || wy_acc.x === null || wy_acc.y === null || wy_acc.z === null) {
+      if (!wy_hasData) wy_showUnsupported();
+      return;
+    }
+
+    // 第一次收到有效数据
+    if (!wy_hasData) {
+      wy_hasData = true;
+      clearTimeout(wy_dataTimer);
+      wy_setStatus('wy_ok', '传感器已就绪 · 摇一摇抽取');
+      wy_unsupported.classList.remove('wy_show');
+      wy_plateTip.textContent = '摇一摇手机，抽今日菜谱';
+    }
+
+    // 合成加速度：√(x² + y² + z²)，静止约 9.8
+    var wy_x = wy_acc.x || 0;
+    var wy_y = wy_acc.y || 0;
+    var wy_z = wy_acc.z || 0;
+    var wy_total = Math.sqrt(wy_x * wy_x + wy_y * wy_y + wy_z * wy_z);
+
+    if (wy_total > WY_THRESHOLD) {
+      // 冷却期内不再重复播放动画与抽奖，避免一次摇动连续触发
+      if (Date.now() - wy_lastShakeAt >= WY_COOLDOWN) {
+        wy_playShake();
+        wy_draw();
+      }
+    }
+  }
+
+  // 挂载 devicemotion 监听
+  function wy_startListening() {
+    if (wy_listening) return;
+    wy_listening = true;
+    wy_setStatus('', '传感器已开启 · 正在等待数据…');
+
+    window.addEventListener('devicemotion', wy_onMotion, { passive: true });
+
+    // 2 秒内没有任何有效数据 → 判定为不支持，走降级分支
+    clearTimeout(wy_dataTimer);
+    wy_dataTimer = setTimeout(function () {
+      if (!wy_hasData) wy_showUnsupported();
+    }, 2000);
+  }
+
+  /* ============ 检测能力 / iOS 权限 ============ */
+  var wy_hasMotionEvent = ('DeviceMotionEvent' in window);
+  // iOS 13+ 才需要 requestPermission；用 UA 再确认一次，避免桌面浏览器误显示授权按钮
+  var wy_isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (!wy_hasMotionEvent) {
+    // 情况一：浏览器根本没有这个事件
+    wy_showUnsupported();
+  } else if (typeof DeviceMotionEvent.requestPermission === 'function' && wy_isIOS) {
+    // 情况二：iOS 13+ 必须在用户点击里申请权限
+    wy_setStatus('', 'iOS 需要授权后才能使用重力感应');
+    wy_shakeBtn.hidden = false;
+    wy_shakeBtn.textContent = '开启摇一摇权限';
+    wy_shakeBtn.addEventListener('click', function () {
+      DeviceMotionEvent.requestPermission().then(function (wy_state) {
+        if (wy_state === 'granted') {
+          wy_startListening();
+          wy_shakeBtn.hidden = true;
+        } else {
+          wy_showUnsupported();
+          wy_setStatus('wy_bad', '未获得权限，已切换按钮模式');
+        }
+      }).catch(function () {
+        wy_showUnsupported();
+        wy_setStatus('wy_bad', '权限申请失败，已切换按钮模式');
+      });
+    });
+  } else {
+    // 情况三：安卓 / 桌面，直接监听，再靠 2 秒无数据检测兜底
+    wy_startListening();
+  }
+
+  /* ============ 降级按钮：任何设备都能用 ============ */
+  wy_fallbackBtn.addEventListener('click', function () {
+    // 手动点击时绕过“无数据”判断，直接抽
+    wy_lastShakeAt = 0;
+    wy_draw();
+    wy_shakeBtn.hidden = true;    // 已进入按钮模式，不再显示权限按钮
+    if (!wy_hasData) {
+      wy_setStatus('wy_bad', '当前为按钮模式（无传感器数据）');
+    }
+  });
+
+  /* ============ 页面隐藏时暂停计时，回来不误触 ============ */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      wy_lastShakeAt = Date.now();   // 回到页面后先冷却，避免切回来就触发
+    }
+  });
+})();
+</script>
+</body>
+</html>

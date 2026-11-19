@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+  文件：mobile-tasks.html
+  内容：移动端·触摸交互 4 个课堂任务的观察记录、答题、验证与答辩
+  作者：张博鑫
+  学号：24001010910
+  课程：高级网页设计 · 2026—2027 学年第一学期
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>移动端触摸交互 · 四关答题与答辩 · 张博鑫</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f6f8fc;color:#1f2937;line-height:1.7}
+  .wrap{max-width:1000px;margin:0 auto;padding:36px 20px 60px}
+
+  /* ---------- 页头 ---------- */
+  .head{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);border-radius:20px;padding:32px 36px;color:#fff;box-shadow:0 12px 30px rgba(15,43,91,.3);margin-bottom:18px}
+  .head .badge{display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:12.5px;letter-spacing:2px;margin-bottom:12px}
+  .head h1{font-size:28px;line-height:1.45}
+  .head h1 b{color:#ffd166}
+  .head p{margin-top:10px;font-size:14px;color:#d9e3f5;line-height:2}
+  .head .who{margin-top:14px;font-size:13px;color:#b9cbe8;letter-spacing:.5px}
+  .head .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .head .links a{font-size:12.5px;color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px}
+  .head .links a:hover{background:rgba(255,255,255,.22)}
+
+  /* ---------- 区块 ---------- */
+  .sec{background:#fff;border-radius:18px;padding:26px 30px;margin-bottom:20px;border:1px solid #e8ecf5;box-shadow:0 4px 14px rgba(31,41,55,.06);position:relative;overflow:hidden}
+  .sec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0f2b5b,#1d5bbf)}
+  .sec > h2{font-size:19px;color:#111827;margin-bottom:4px}
+  .sec > h2 em{font-style:normal;font-size:12px;font-weight:normal;color:#fff;background:#e8890c;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+  .sec > .sub{font-size:12.5px;color:#9ca3af;margin-bottom:12px}
+  .sec p.txt{font-size:14px;color:#374151;line-height:2;margin-top:10px}
+  .sec p.txt b{color:#0f2b5b}
+  .sec code{background:#eef2ff;color:#1d4ed8;padding:1px 7px;border-radius:5px;font-family:Consolas,monospace;font-size:12.5px}
+
+  /* ---------- 表格 ---------- */
+  table.req{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+  table.req th{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:12.5px}
+  table.req th:first-child{border-radius:10px 0 0 10px}
+  table.req th:last-child{border-radius:0 10px 10px 0}
+  table.req td{padding:10px 12px;border-bottom:1px solid #eef1f7;line-height:1.9;vertical-align:top}
+  table.req tr:nth-child(even) td{background:#fafbff}
+  table.req td:first-child{font-weight:bold;color:#0f2b5b;white-space:nowrap}
+  table.req .seq{font-family:Consolas,monospace;font-size:12px;color:#7c3aed;line-height:1.8}
+
+  /* ---------- 代码 ---------- */
+  .code{background:#0f1b33;border-radius:10px;padding:14px 16px;margin-top:12px;overflow-x:auto}
+  .code code{display:block;font-family:Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.95;color:#d6e2f5;white-space:pre;background:none;padding:0}
+  .code .c{color:#63799b}
+  .code .k{color:#ff9ecb}
+  .code .s{color:#ffd166}
+  .code .n{color:#8fe3ff}
+  .code .bad-line{background:rgba(239,68,68,.14);display:inline-block;min-width:100%}
+
+  /* ---------- 结论 / 验收 ---------- */
+  .answer{border-left:3px solid #1d5bbf;padding:2px 0 2px 16px;margin-top:16px}
+  .answer h4{font-size:14px;color:#0f2b5b;margin-bottom:6px}
+  .answer p{font-size:13.5px;color:#374151;line-height:2}
+  .answer p b{color:#b45309}
+  .accept{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .accept div{background:#f8fffb;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px}
+  .accept div .t{font-size:12.5px;font-weight:bold;color:#15803d;margin-bottom:4px}
+  .accept div .d{font-size:12.5px;color:#4b5563;line-height:1.8}
+  .accept div .ok{color:#16a34a;font-weight:bold}
+
+  .pit{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px 16px;margin-top:16px}
+  .pit .pt{font-size:13px;font-weight:bold;color:#b45309;margin-bottom:6px}
+  .pit p{font-size:13px;color:#7c2d12;line-height:1.95}
+  .pit p b{color:#9a3412}
+
+  /* ---------- 轨迹草图 ---------- */
+  .sketch{background:#fbfcff;border:1px solid #e3eaf7;border-radius:14px;padding:14px;margin-top:14px}
+  .sketch svg{display:block;width:100%;height:auto}
+  .sketch figcaption{font-size:12.5px;color:#6b7280;line-height:1.9;margin-top:8px}
+  .sketch figcaption b{color:#0f2b5b}
+
+  /* ---------- 截图 ---------- */
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .shot{background:#fbfcff;border:1px solid #e8ecf5;border-radius:14px;padding:12px;text-align:center}
+  .shot img{width:100%;border-radius:10px;border:1px solid #e8ecf5;display:block}
+  .shot figcaption{font-size:12px;color:#6b7280;line-height:1.8;margin-top:8px;text-align:left}
+  .shot figcaption b{color:#15803d}
+
+  /* ---------- 提示词 ---------- */
+  .round{border:1px solid #e8ecf5;border-radius:14px;padding:16px 18px;margin-top:14px;background:#fcfdff}
+  .round.bad{border-color:#fbd5d5;background:#fffafa}
+  .round.good{border-color:#bbf7d0;background:#f8fffb}
+  .round .rt{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .round .rt .tag{flex:none;font-size:11.5px;font-weight:bold;color:#fff;background:#64748b;border-radius:999px;padding:4px 11px}
+  .round.bad .rt .tag{background:#ef4444}
+  .round.good .rt .tag{background:#16a34a}
+  .round .rt h3{font-size:14px;color:#111827}
+  .round .rt .note{margin-left:auto;font-size:11.5px;color:#9ca3af}
+  .bubble{border-radius:12px;padding:12px 15px;font-size:13px;line-height:1.95}
+  .bubble.me{background:#eef4ff;color:#1e3a8a;border:1px solid #d8e4ff;white-space:pre-line}
+  .bubble.ai{background:#fff;color:#374151;border:1px solid #e8ecf5;margin-top:8px;white-space:pre-line}
+
+  /* ---------- 评分 ---------- */
+  .score-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:12px}
+  .score-bar i{display:block}
+  .score-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:#6b7280}
+  .score-legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--c)}
+
+  /* ---------- 答辩 ---------- */
+  .qa{border-left:3px solid #e8890c;padding:2px 0 2px 16px;margin-top:16px}
+  .qa h4{font-size:14px;color:#0f2b5b;margin-bottom:6px}
+  .qa h4 span{color:#e8890c;margin-right:4px}
+  .qa p{font-size:13.5px;color:#374151;line-height:2}
+  .qa p b{color:#b45309}
+
+  .back{text-align:center;margin-top:24px}
+  .back a{display:inline-block;text-decoration:none;color:#0f2b5b;font-size:14px;font-weight:bold;background:#fff;border:1px solid #dbe4ff;border-radius:999px;padding:10px 26px;transition:transform .2s,box-shadow .2s}
+  .back a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,43,91,.15)}
+  footer{text-align:center;margin-top:28px;color:#9ca3af;font-size:12.5px;line-height:2}
+
+  @media (max-width:700px){
+    .wrap{padding:20px 12px 44px}
+    .head{padding:24px 20px}
+    .head h1{font-size:21px}
+    .sec{padding:22px 18px}
+    .accept{grid-template-columns:1fr}
+    .shots{grid-template-columns:1fr}
+    table.req{font-size:12px}
+    table.req th,table.req td{padding:8px 9px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 页头 ============ -->
+  <div class="head">
+    <span class="badge">移 动 端 · 触 摸 交 互</span>
+    <h1>按下 · 滑动 · 缩放<br><b>四关答题与技术答辩</b></h1>
+    <p>对应课程《移动端·触摸交互》的 4 个递进任务：事件观察 → 手势卡片 → 图片查看器 → 摇一摇。
+      本页记录<b>观察结论</b>、<b>验收回答</b>、<b>踩过的坑</b>、<b>AI 提示词</b>与<b>答辩准备</b>。</p>
+    <div class="who">姓名 / 学号：张博鑫 / 24001010910　·　高级网页设计 · 2026—2027 学年第一学期</div>
+    <div class="links">
+      <a href="mobile-gesture.html">▶ 任务二 手势卡片</a>
+      <a href="mobile-zoom.html">▶ 任务三 图片查看器</a>
+      <a href="mobile-sensor.html">▶ 任务四 摇一摇</a>
+      <a href="index.html">← 返回课堂档案</a>
+    </div>
+  </div>
+
+  <!-- ============ 任务一 ============ -->
+  <section class="sec">
+    <h2>任务一 · 事件侦探<em>⭐ 观察记录</em></h2>
+    <p class="sub">不写代码：用手机 / DevTools 设备模式，对课程页第 3 节的探针区依次做 5 种操作，记录事件触发顺序。</p>
+
+    <p class="txt">实测环境：Windows Chrome 设备模式（iPhone 12 尺寸）+ 安卓真机各做一遍，两者顺序一致。
+      下表每一行都是<b>一次完整操作</b>从按下到收尾的真实日志顺序。</p>
+
+    <table class="req">
+      <thead>
+        <tr>
+          <th style="width:15%">操作</th>
+          <th style="width:47%">实际触发顺序</th>
+          <th>关键观察</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>单击</td>
+          <td class="seq">touchstart → touchend → click</td>
+          <td>没有 touchmove；<code>touches.length</code> 在 start 时是 1，end 时已是 0。</td>
+        </tr>
+        <tr>
+          <td>向上拖动</td>
+          <td class="seq">touchstart → touchmove × N → touchend</td>
+          <td>每移动一帧就来一条 move；拖动越远、时间越久，N 越大。本次约 40 条。</td>
+        </tr>
+        <tr>
+          <td>向左快速滑</td>
+          <td class="seq">touchstart → touchmove × N（N 较小）→ touchend</td>
+          <td>速度越快停留时间越短，采样帧数反而少，但单帧位移大；所以判断翻页看<b>距离</b>而不是次数。</td>
+        </tr>
+        <tr>
+          <td>双指触摸</td>
+          <td class="seq">第 2 指按下：touchstart（touches.length=2，changedTouches 只有新增那根）→ touchmove × N（每帧含 2 个触点）→ 两指先后 touchend</td>
+          <td>第二根手指按下也会触发一次 <code>touchstart</code>；用 <code>e.touches.length</code> 判断当前几根手指。</td>
+        </tr>
+        <tr>
+          <td>长按后抬起</td>
+          <td class="seq">touchstart →（约 600ms 内无 move）→ touchend → click</td>
+          <td>系统没有“长按事件”，长按必须自己用 <code>setTimeout</code> 实现；期间不触发 touchmove。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="answer">
+      <h4>验收问题 ①：一次拖动里 touchmove 大约触发多少次？和距离是什么关系？</h4>
+      <p>次数由<b>拖动持续时间 × 设备采样帧率</b>决定，不是单纯由距离决定。60fps 下大约每 16.7ms 一条：
+        本次缓慢拖动约 500px、耗时约 0.8 秒，记录到 <b>40 多条 touchmove</b>；快速甩同样距离只用了 0.2 秒，只有 <b>10 多条</b>。
+        结论：<b>距离越大、拖得越慢，touchmove 越多</b>；而快速滑动虽然条数少，单帧位移却很大，所以翻页判断必须用 <code>touchend</code> 的总位移，不能数 move 次数。</p>
+    </div>
+
+    <div class="answer">
+      <h4>验收问题 ②：click 出现在 touchend 之前还是之后？</h4>
+      <p>在 <b>touchend 之后</b>。移动端浏览器会在手指抬起后补发一次 click，历史上为了判断双击会延迟约 300ms；
+        加了 <code>touch-action: manipulation</code> 后延迟基本消失，但<b>顺序仍然是 touchstart → touchend → click</b>。
+        如果 touch 和 click 两套逻辑都写，就会“点一次执行两次”，必须二选一，或在触摸处理里 <code>preventDefault()</code>。</p>
+    </div>
+
+    <div class="answer">
+      <h4>验收问题 ③：把 touchend 换成 touchcancel 会发生什么？</h4>
+      <p><b>正常抬手时什么都不会发生。</b><code>touchcancel</code> 只在系统打断触摸时触发——来电、消息横幅、手势返回、系统级滑动。
+        它不负责“正常结束”，所以如果只监听 touchcancel：滑动松手后收尾逻辑永远不执行，卡片不翻页、拖拽状态卡死、图片停在半路。
+        正确做法是：<b>touchend 负责正常收尾并提交结果，touchcancel 只负责清理状态</b>（清定时器、复位位移），两者都要写。</p>
+    </div>
+
+    <!-- 加分：轨迹草图 -->
+    <figure class="sketch">
+      <svg viewBox="0 0 620 240" role="img" aria-label="一次向左上滑动的触摸轨迹草图">
+        <defs>
+          <marker id="wyArrow" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+            <path d="M0,0 L7,3.2 L0,6.4 z" fill="#e8890c"/>
+          </marker>
+        </defs>
+        <!-- 探针区底框 -->
+        <rect x="24" y="20" width="572" height="190" rx="12" fill="#f4f7ff" stroke="#c7d8f8" stroke-dasharray="6 5"/>
+        <text x="40" y="44" font-size="12" fill="#7c8db3" font-family="Microsoft YaHei">事件探针区（黑色区域）</text>
+
+        <!-- 坐标轴 -->
+        <line x1="60" y1="196" x2="560" y2="196" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="60" y1="196" x2="60" y2="60" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="548" y="214" font-size="11" fill="#94a3b8">x →</text>
+        <text x="38" y="66" font-size="11" fill="#94a3b8">y ↑</text>
+
+        <!-- 手指轨迹：从右下到左上，虚线 + 采样点 -->
+        <path d="M470,160 C420,158 392,150 360,138 C330,126 306,118 280,108 C250,96 224,88 196,80"
+              fill="none" stroke="#e8890c" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#wyArrow)"/>
+
+        <!-- 采样点（touchmove） -->
+        <g fill="#1d5bbf">
+          <circle cx="470" cy="160" r="4.5"/>
+          <circle cx="430" cy="154" r="3.2" fill="#93b4e8"/>
+          <circle cx="404" cy="146" r="3.2" fill="#93b4e8"/>
+          <circle cx="376" cy="139" r="3.2" fill="#93b4e8"/>
+          <circle cx="350" cy="130" r="3.2" fill="#93b4e8"/>
+          <circle cx="322" cy="121" r="3.2" fill="#93b4e8"/>
+          <circle cx="296" cy="112" r="3.2" fill="#93b4e8"/>
+          <circle cx="268" cy="103" r="3.2" fill="#93b4e8"/>
+          <circle cx="240" cy="94" r="3.2" fill="#93b4e8"/>
+          <circle cx="214" cy="85" r="3.2" fill="#93b4e8"/>
+        </g>
+
+        <!-- 起点标注 -->
+        <circle cx="470" cy="160" r="9" fill="none" stroke="#0f2b5b" stroke-width="2"/>
+        <text x="484" y="168" font-size="12" fill="#0f2b5b" font-family="Consolas, monospace">start (470,160)</text>
+
+        <!-- 终点标注 -->
+        <circle cx="196" cy="80" r="9" fill="none" stroke="#b45309" stroke-width="2"/>
+        <text x="96" y="70" font-size="12" fill="#b45309" font-family="Consolas, monospace">end (196,80)</text>
+
+        <!-- 位移注释 -->
+        <line x1="196" y1="160" x2="470" y2="160" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="196" y1="80" x2="196" y2="160" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="300" y="176" font-size="11.5" fill="#64748b" font-family="Consolas, monospace">dx = -274px</text>
+        <text x="112" y="124" font-size="11.5" fill="#64748b" font-family="Consolas, monospace">dy = -80px</text>
+
+        <!-- 结论 -->
+        <text x="300" y="64" font-size="12" fill="#15803d" font-family="Microsoft YaHei">|dx| &gt; |dy| → 判定为「向左滑」</text>
+        <text x="300" y="84" font-size="11" fill="#94a3b8" font-family="Microsoft YaHei">圆点 = 每次 touchmove 采到的坐标</text>
+      </svg>
+      <figcaption><b>图 1 · 一次向左上滑动的轨迹草图。</b>起点 (470,160) 在右下，终点 (196,80) 在左上；
+        中间每个蓝点是一条 <code>touchmove</code> 的坐标。横向位移 |dx|=274px 大于纵向 |dy|=80px，所以方向判定为“向左滑”。
+        点与点之间的间隔越大，说明手速越快。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 任务二 ============ -->
+  <section class="sec">
+    <h2>任务二 · 手势卡片<em>⭐⭐ 手势识别 + DOM</em></h2>
+    <p class="sub">4 道中华美食卡片，左右滑动切换，0.3s 过渡，40px 阈值，300ms 冷却。</p>
+
+    <p class="txt">成品页：<a href="mobile-gesture.html" style="color:#1d4ed8;font-weight:bold">mobile-gesture.html</a>。
+      交互流程：<code>touchstart</code> 记录起点并暂停过渡 → <code>touchmove</code> 跟手叠加位移（0.55 阻尼）→
+      <code>touchend</code> 用 <code>changedTouches[0]</code> 算总位移，超过 40px 且横向大于纵向才翻页。</p>
+
+    <div class="accept">
+      <div><div class="t">验收 ① 短距离误触</div><div class="d">位移 &lt; 40px 不切换，自动回弹并提示“滑动距离太短”。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ② 快速连滑</div><div class="d">切换成功后才写入冷却时间，300ms 内再滑直接回弹。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ③ 页面不跟着滚</div><div class="d">容器 <code>touch-action: pan-y</code>，横滑时 <code>preventDefault()</code>，纵向照常滚。<span class="ok">已通过</span></div></div>
+    </div>
+
+    <div class="pit">
+      <div class="pt">⚠ 遇到的一个坑：只在 touchend 判断，拖动时卡片“纹丝不动”</div>
+      <p>第一版只写了 <code>touchstart</code> 记坐标、<code>touchend</code> 判断位移，结果手指在屏幕上拖，卡片完全不理人，松手才“啪”地跳过去，手感像卡住了。
+        <b>原因</b>：没有监听 <code>touchmove</code>，缺少“跟手”这一步。<b>解决</b>：touchstart 时先给轨道加 <code>transition:none</code>，
+        touchmove 里把横向位移实时叠加到 <code>transform</code> 上（乘 0.55 做阻尼），touchend 再恢复 0.3s 过渡并归位或翻页。
+        另外 touchmove 必须用 <code>{ passive: false }</code>，否则 <code>preventDefault()</code> 无效，iOS 上页面会跟着横向抖。</p>
+    </div>
+
+    <figure class="shot">
+      <img src="mobile-imgs/mobile-gesture.png" alt="任务二 手势卡片页运行截图：麻婆豆腐卡片，底部显示第 2/4 张">
+      <figcaption><b>图 2 · 任务二实际运行截图。</b>截图时点击“下一道”切到第 2 张“麻婆豆腐”，底部显示“第 2/4 张”与 4 个圆点；
+        运行无控制台报错，点击“下一道”与横滑均能正常切换。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 任务三 ============ -->
+  <section class="sec">
+    <h2>任务三 · 图片查看器<em>⭐⭐⭐ 多指手势 · 变换</em></h2>
+    <p class="sub">双指 1x～4x 缩放、双击 1x/2x、放大后单指拖动、松手限边界、缩回 1x 居中。</p>
+
+    <p class="txt">成品页：<a href="mobile-zoom.html" style="color:#1d4ed8;font-weight:bold">mobile-zoom.html</a>。
+      容器 <code>overflow:hidden</code> + <code>touch-action:none</code>，图片用 <code>transform: translate3d(...) scale(...)</code> 变换，
+      所有状态（<code>wy_scale / wy_tx / wy_ty</code>）都挂在 JS 变量上。</p>
+
+    <div class="answer">
+      <h4>验收问题：你是如何保证“缩放不跳”的？</h4>
+      <p>关键是<b>不能只改 scale</b>。如果以容器中心缩放，两指中点下的内容会向中心“游走”，看起来就是跳。我的做法是：
+        双指按下时一次性记录 <b>起始距离 s0、起始中点 m0、起始位移 t0</b>；之后每一帧都以“起始帧”为基准算比例
+        <code>ratio = s'/s0</code>，再用 <code>t' = m − ratio × (m0 − t0)</code> 反算新位移。这样两指中点下的那个像素在整段手势里都钉在手指下方，
+        既不会跳，也不会因为逐帧累乘产生漂移。每帧结束再统一 <code>wy_clamp()</code> 限制边界。</p>
+    </div>
+
+    <div class="accept">
+      <div><div class="t">验收 ① 以中点缩放</div><div class="d">用起始中点反算位移，中点像素不移动。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ② 边界限制</div><div class="d">倍数夹在 1～4，位移夹在 ±w(s−1)/2，不会拖出黑边。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ③ 1x 不可拖出</div><div class="d">scale≤1 时位移强制归零并居中。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ④ 旋转不丢状态</div><div class="d"><code>resize / orientationchange</code> 只重算边界，不重置倍数与位移。<span class="ok">已通过</span></div></div>
+    </div>
+
+    <div class="pit">
+      <div class="pt">⚠ 遇到的一个坑：逐帧累乘倍数，越缩越“飘”</div>
+      <p>最初写的是 <code>wy_scale *= wy_d / wy_lastDist</code>，每帧更新一次，同时以容器中心为原点。结果连续捏合几次后图片会慢慢偏移，
+        而且缩放比例和手指距离对不上（误差被一帧帧放大）。<b>解决</b>：改用“起始帧基准”——touchstart 记录 <code>wy_startDist / wy_startScale / wy_startMid / wy_startTx / wy_startTy</code>，
+        touchmove 只算相对起始帧的比例，一次算出目标倍数和位移，不再做累乘；同时用两指中点反算 <code>t'</code>，彻底消除游走。</p>
+    </div>
+
+    <figure class="shot">
+      <img src="mobile-imgs/mobile-zoom.png" alt="任务三 图片查看器运行截图：麻婆豆腐大图，右下角显示 2.0x 缩放指示">
+      <figcaption><b>图 3 · 任务三实际运行截图。</b>查看器加载本地图片 <code>swiper-imgs/zoom-dish.jpg</code>；
+        截图时点击两次“放大 ＋”，右下角显示 <b>2.0x</b>，图片仍保持在容器内、无黑边露底。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ 任务四 ============ -->
+  <section class="sec">
+    <h2>任务四 · 摇一摇抽菜谱<em>⭐⭐⭐⭐ 传感器 · 权限 · 降级</em></h2>
+    <p class="sub">devicemotion + accelerationIncludingGravity，阈值 18，1.5s 冷却，无传感器时降级为按钮。</p>
+
+    <p class="txt">成品页：<a href="mobile-sensor.html" style="color:#1d4ed8;font-weight:bold">mobile-sensor.html</a>。
+      监听 <code>devicemotion</code>，取 <code>accelerationIncludingGravity</code> 的三个分量算合成加速度
+      <code>√(x²+y²+z²)</code>；超过 18 判定为摇动，触发后进入 1.5 秒冷却。</p>
+
+    <div class="accept">
+      <div><div class="t">验收 ① 一次只触发一次</div><div class="d">阈值 + 1500ms 冷却，冷却内的 motion 事件直接忽略。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ② 无传感器不白屏</div><div class="d">无事件 / 数据为 null / 2 秒无数据 → 显示提示并启用按钮。<span class="ok">已通过</span></div></div>
+      <div><div class="t">验收 ③ iOS 按钮授权</div><div class="d">检测到 <code>requestPermission</code> 时先显示“开启摇一摇权限”按钮。<span class="ok">已通过</span></div></div>
+    </div>
+
+    <div class="answer">
+      <h4>答：accelerationIncludingGravity 与 acceleration 的区别</h4>
+      <p><code>acceleration</code> 是<b>去掉重力</b>后的纯运动加速度，手机静止放在桌上时接近 0；
+        <code>accelerationIncludingGravity</code> <b>包含重力</b>，静止时合成值约等于 9.8 m/s²，摇动时会明显超过这个值。
+        我用后者：静止基线 9.8 很稳定，把阈值定在 18 就能清楚地区分“拿在手里”和“真的在摇”。</p>
+    </div>
+
+    <div class="pit">
+      <div class="pt">⚠ 遇到的一个坑：一次摇动触发几十次，结果疯狂刷新</div>
+      <p>刚接上 <code>devicemotion</code> 时，甩一下手机，结果区里的菜名像老虎机一样疯狂跳。
+        <b>原因</b>：设备每 16～50ms 上报一次加速度，一次摇动会连续几十帧都超过阈值。
+        <b>解决</b>：加 1.5 秒冷却——触发时记录 <code>wy_lastShakeAt</code>，冷却期内直接 <code>return</code>；同时把“判定”和“抽奖”拆开，
+        只有通过冷却检查才播放弹出动画，避免动画被反复打断。</p>
+    </div>
+
+    <figure class="shot">
+      <img src="mobile-imgs/mobile-sensor.png" alt="任务四 摇一摇页面运行截图：显示今日菜谱抽取结果与降级按钮">
+      <figcaption><b>图 4 · 任务四实际运行截图。</b>桌面环境没有加速度数据，页面自动显示“当前设备不支持”并切换为按钮模式；
+        点击“点我抽一次（降级）”后随机抽到一道菜并显示标签，功能可完整演示。</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ AI 提示词 ============ -->
+  <section class="sec">
+    <h2>本次使用的 AI 提示词记录</h2>
+    <p class="sub">以任务二为例：第 1 轮口语化 → 第 2 轮结构化。任务三、四沿用同样的“补参数 + 补边界 + 要自检”套路。</p>
+
+    <div class="round bad">
+      <div class="rt">
+        <span class="tag">第 1 轮</span>
+        <h3>学生（我）</h3>
+        <span class="note">口语化 · 只说了大概</span>
+      </div>
+      <div class="bubble me">帮我写一个手机左右滑动切换美食卡片的页面，要能滑动切换，加个过渡动画。</div>
+      <div class="bubble ai">AI 给了 touchstart 记起点、touchend 算位移直接切换的代码，transition 写在卡片上。<br>
+        问题：没有阈值（碰一下就切）、没有冷却（快速滑跳两张）、没有 touch-action（拖动时页面跟着滚）、没写 touchcancel。</div>
+    </div>
+
+    <div class="round good">
+      <div class="rt">
+        <span class="tag">第 2 轮</span>
+        <h3>学生（我）</h3>
+        <span class="note">结构化 · 6 条硬性要求 + 自检</span>
+      </div>
+      <div class="bubble me">你是前端工程师，请生成 mobile-gesture.html，只输出完整代码，不要解释。必须逐条满足：
+1、4 道中华美食卡片，含菜名、简介、渐变背景，底部显示“第 1/4 张”，不需要图片；
+2、监听 touchstart / touchend，touchend 里必须用 changedTouches[0] 算横向位移，阈值 40px；
+3、左滑下一张、右滑上一张；第一张再往前 / 最后一张再往后，提示“已经是第一张 / 最后一张”；
+4、卡片容器加 touch-action: pan-y，保证纵向还能滚动页面；
+5、切换加 0.3s 过渡动画；切换成功后加 300ms 冷却，防止快速连滑一次跳两张；
+6、类名、id、JS 变量一律 wy_ 开头，文件头写张博鑫 / 24001010910，关键步骤写中文注释；
+另外必须监听 touchcancel 清理状态。输出前逐条核对你是否都实现了。</div>
+      <div class="bubble ai">输出了带阈值、冷却、pan-y、touchcancel 的完整页面；我随后自己补了 touchmove 跟手与 0.55 阻尼，让手感更自然。</div>
+    </div>
+  </section>
+
+  <!-- ============ 评分维度 ============ -->
+  <section class="sec">
+    <h2>评分维度对照</h2>
+    <p class="sub">按课程的 5 个维度自查，每条都指向本页或演示页里的具体证据。</p>
+
+    <div class="score-bar" aria-label="评分维度分值占比">
+      <i style="width:25%;background:#1d5bbf" title="事件理解 25 分"></i>
+      <i style="width:30%;background:#e8890c" title="手势实现 30 分"></i>
+      <i style="width:20%;background:#16a34a" title="移动端体验 20 分"></i>
+      <i style="width:15%;background:#7c3aed" title="降级与排错 15 分"></i>
+      <i style="width:10%;background:#64748b" title="规范与记录 10 分"></i>
+    </div>
+    <div class="score-legend">
+      <span style="--c:#1d5bbf">事件理解 25</span>
+      <span style="--c:#e8890c">手势实现 30</span>
+      <span style="--c:#16a34a">移动端体验 20</span>
+      <span style="--c:#7c3aed">降级与排错 15</span>
+      <span style="--c:#64748b">规范与记录 10</span>
+    </div>
+
+    <table class="req">
+      <thead>
+        <tr><th style="width:16%">维度</th><th style="width:10%">分值</th><th>我的对应证据</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>事件理解</td><td>25</td><td>任务一的 5 种操作顺序表、三个验收问题、图 1 轨迹草图。</td></tr>
+        <tr><td>手势实现</td><td>30</td><td>任务二 40px 阈值 + 300ms 冷却 + 边界提示；任务三中点锚定缩放 + 边界 clamp。</td></tr>
+        <tr><td>移动端体验</td><td>20</td><td>touchmove 跟手、0.3s / 0.25s 过渡、pan-y 保留纵向滚动、≤420px 响应式。</td></tr>
+        <tr><td>降级与排错</td><td>15</td><td>任务四三种不支持分支 + 2 秒无数据检测 + iOS 权限按钮 + 降级按钮；控制台无报错。</td></tr>
+        <tr><td>规范与记录</td><td>10</td><td>所有变量 wy_ 前缀、文件头写明姓名学号、关键步骤中文注释、本页提示词记录。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ 答辩 ============ -->
+  <section class="sec">
+    <h2>现场答辩 · 5 问准备<em>可直接口述</em></h2>
+    <p class="sub">课程随机抽 3 问，下面每题都按“结论 + 原因 + 我页面里的做法”组织，方便直接说。</p>
+
+    <div class="qa">
+      <h4><span>Q1</span>为什么 touchend 里要用 changedTouches[0]？</h4>
+      <p>因为 touchend 触发时，那根抬起的手指<b>已经从 touches 列表里移除了</b>。这时 <code>touches[0]</code> 可能拿到另一根还按着的手指，
+        甚至直接 undefined，算出来的位移就是错的。而 <code>changedTouches</code> 专门保存“本次事件变化的手指”，抬手时正好就是刚抬起的那根，
+        所以我用 <code>e.changedTouches[0]</code> 算最终位移。</p>
+    </div>
+
+    <div class="qa">
+      <h4><span>Q2</span>你的滑动阈值设为多少？设成 5px 会怎样？</h4>
+      <p>我设的是 <b>40px</b>。手指按在屏幕上几乎不可能完全不动，轻微抖动就有几个像素；5px 的阈值会把“点击时的抖动”全判成滑动，
+        出现<b>手指一碰卡片就翻页</b>的误触。40px 大约是卡片宽度的十分之一，既能过滤抖动，又不影响正常滑动。卡片越大，阈值可以适当加大。</p>
+    </div>
+
+    <div class="qa">
+      <h4><span>Q3</span>双指缩放时怎么保证图片不“跳”？</h4>
+      <p>核心是<b>以两指中点为锚点反算位移</b>，而不是只改 scale。按下时记录起始距离 s0、起始中点 m0、起始位移 t0；
+        每帧算 <code>ratio = s'/s0</code>，再用 <code>t' = m − ratio × (m0 − t0)</code> 得到新位移。
+        这样中点下的那个像素始终钉在手指下方，图片就不会往中心游走。另外我用的是“相对起始帧”的比例，不做逐帧累乘，避免误差累积。</p>
+    </div>
+
+    <div class="qa">
+      <h4><span>Q4</span>页面加了 touch-action:none 之后发生了什么变化？</h4>
+      <p>这块区域的手势<b>完全交给脚本</b>，浏览器不再把它解释成页面滚动或双指缩放。好处是拖动、缩放都跟手、不会被页面抢走；
+        代价是这块区域<b>也不能上下滚动页面</b>了，所以只能加在“要接管手势的容器”上，绝不能加在 body 上。
+        如果只想接管横向、保留纵向滚动，就用 <code>touch-action: pan-y</code>，我的任务二就是这么做的。</p>
+    </div>
+
+    <div class="qa">
+      <h4><span>Q5</span>手机上没有传感器数据时，你的代码会怎么走？</h4>
+      <p>分三种情况兜底：① <code>window</code> 里没有 <code>DeviceMotionEvent</code>，直接显示“当前设备不支持”并启用降级按钮；
+        ② 有事件但 <code>accelerationIncludingGravity</code> 为 null，判定无数据；③ 挂了监听但 2 秒内一条有效数据都没来，同样走降级。
+        另外 iOS 13+ 会先显示“开启摇一摇权限”按钮，用户拒绝也走降级。最终都能用“点我抽一次”完成演示，不报错、不白屏。</p>
+    </div>
+  </section>
+
+  <div class="back">
+    <a href="index.html">← 返回课堂档案首页</a>
+  </div>
+
+  <footer>张博鑫 · 24001010910 · 高级网页设计 · 移动端触摸交互课堂实践<br>2026—2027 学年第一学期</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+  文件：mobile-gesture.html
+  任务：课堂实践 · 任务二（⭐⭐）手势卡片：左右滑动切换内容
+  作者：张博鑫
+  学号：24001010910
+  课程：高级网页设计 · 2026—2027 学年第一学期
+  说明：原生 HTML + CSS + JS，无任何外部依赖。
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>手势卡片 · 中华美食 · 张博鑫</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:#f6f8fc;color:#1f2937;min-height:100vh;
+  }
+  .wy_wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+
+  /* ---------- 页头 ---------- */
+  .wy_head{
+    background:linear-gradient(135deg,#0f2b5b,#1d5bbf);
+    border-radius:18px;padding:22px 22px 20px;color:#fff;
+    box-shadow:0 12px 30px rgba(15,43,91,.25);margin-bottom:16px;
+  }
+  .wy_head .wy_badge{
+    display:inline-block;padding:4px 12px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    font-size:11.5px;letter-spacing:2px;margin-bottom:10px;
+  }
+  .wy_head h1{font-size:21px;line-height:1.5}
+  .wy_head h1 b{color:#ffd166}
+  .wy_head p{margin-top:8px;font-size:12.5px;color:#d9e3f5;line-height:1.9}
+  .wy_head .wy_who{margin-top:10px;font-size:12px;color:#b9cbe8}
+
+  /* ---------- 提示条 ---------- */
+  .wy_tip{
+    display:flex;align-items:center;gap:8px;
+    background:#fff7e8;border:1px solid #f6ddb0;border-radius:12px;
+    padding:10px 14px;font-size:12.5px;color:#8a5a12;line-height:1.7;margin-bottom:16px;
+  }
+  .wy_tip i{font-style:normal;font-size:15px}
+
+  /* ---------- 卡片舞台 ---------- */
+  .wy_stage{
+    position:relative;overflow:hidden;border-radius:22px;
+    background:#e9edf5;padding:0;
+    /* 关键：横向手势归自己，纵向滚动仍交给浏览器 */
+    touch-action:pan-y;
+    user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;
+    box-shadow:0 14px 34px rgba(15,43,91,.16);
+  }
+  .wy_track{
+    display:flex;
+    transition:transform .3s ease;
+    will-change:transform;
+  }
+  .wy_track.wy_no_trans{transition:none}
+
+  .wy_card{
+    flex:0 0 100%;height:330px;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:26px 26px 30px;color:#fff;position:relative;overflow:hidden;
+  }
+  /* 每张卡片的渐变背景 */
+  .wy_card.wy_c1{background:linear-gradient(150deg,#7f1d1d,#c2410c 70%,#f59e0b)}
+  .wy_card.wy_c2{background:linear-gradient(150deg,#7f1d1d,#b91c1c 55%,#ef4444)}
+  .wy_card.wy_c3{background:linear-gradient(150deg,#14532d,#15803d 60%,#84cc16)}
+  .wy_card.wy_c4{background:linear-gradient(150deg,#7c2d12,#b45309 60%,#f59e0b)}
+  /* 卡片上的装饰圆，替代图片 */
+  .wy_card::before{
+    content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;
+    border-radius:50%;background:rgba(255,255,255,.13);
+  }
+  .wy_card::after{
+    content:"";position:absolute;right:34px;top:52px;width:96px;height:96px;
+    border-radius:50%;border:2px dashed rgba(255,255,255,.35);
+  }
+  .wy_card .wy_no{
+    position:absolute;left:22px;top:18px;
+    font-size:12px;letter-spacing:3px;opacity:.8;
+  }
+  .wy_card .wy_icon{
+    position:absolute;right:56px;top:70px;font-size:46px;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));
+  }
+  .wy_card h2{
+    font-size:30px;letter-spacing:2px;line-height:1.3;
+    font-family:"Songti SC","SimSun",Georgia,serif;
+    text-shadow:0 4px 16px rgba(0,0,0,.25);
+  }
+  .wy_card .wy_en{font-size:11.5px;letter-spacing:2px;opacity:.75;margin-top:6px}
+  .wy_card .wy_desc{
+    font-size:13.5px;line-height:1.9;margin-top:12px;color:rgba(255,255,255,.9);
+    max-width:88%;
+  }
+  .wy_card .wy_meta{
+    display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;
+  }
+  .wy_card .wy_meta span{
+    font-size:11.5px;padding:4px 11px;border-radius:999px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+  }
+
+  /* ---------- 底部信息 ---------- */
+  .wy_footer{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:0 4px}
+  .wy_counter{font-size:15px;color:#0f2b5b;font-weight:bold}
+  .wy_counter b{color:#e8890c;font-size:20px}
+  .wy_dots{display:flex;gap:7px}
+  .wy_dots i{
+    width:8px;height:8px;border-radius:50%;background:#c7d3e8;
+    transition:width .25s,background .25s;display:block;
+  }
+  .wy_dots i.wy_on{width:22px;border-radius:5px;background:#e8890c}
+  .wy_nav{display:flex;gap:10px;margin-top:18px}
+  .wy_nav button{
+    flex:1;padding:11px 0;border-radius:12px;border:1px solid #dbe4ff;
+    background:#fff;color:#0f2b5b;font-size:14px;font-family:inherit;
+    transition:background .2s,transform .2s;
+  }
+  .wy_nav button:active{background:#eef4ff;transform:scale(.98)}
+
+  /* ---------- 边界提示 ---------- */
+  .wy_toast{
+    position:fixed;left:50%;bottom:44px;transform:translate(-50%,20px);
+    background:rgba(15,27,51,.92);color:#fff;font-size:13px;
+    padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .28s,transform .28s;z-index:60;white-space:nowrap;
+  }
+  .wy_toast.wy_show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 说明与导航 ---------- */
+  .wy_note{
+    background:#fff;border:1px solid #e8ecf5;border-radius:16px;
+    padding:20px 22px;margin-top:20px;font-size:13px;color:#374151;line-height:1.95;
+  }
+  .wy_note h3{font-size:15px;color:#0f2b5b;margin-bottom:8px}
+  .wy_note code{background:#eef2ff;color:#1d4ed8;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:12.5px}
+  .wy_note ul{margin:6px 0 0 18px}
+  .wy_note li{margin-bottom:4px}
+  .wy_back{text-align:center;margin-top:24px}
+  .wy_back a{
+    display:inline-block;text-decoration:none;color:#0f2b5b;font-size:13.5px;font-weight:bold;
+    background:#fff;border:1px solid #dbe4ff;border-radius:999px;padding:10px 24px;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .wy_back a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,43,91,.15)}
+  footer{text-align:center;margin-top:22px;color:#9ca3af;font-size:12px;line-height:1.9}
+
+  @media (max-width:420px){
+    .wy_card{height:300px;padding:22px 20px 24px}
+    .wy_card h2{font-size:25px}
+    .wy_card::after{right:20px;top:46px;width:76px;height:76px}
+    .wy_card .wy_icon{right:36px;top:62px;font-size:38px}
+  }
+</style>
+</head>
+<body>
+<div class="wy_wrap">
+
+  <header class="wy_head">
+    <span class="wy_badge">任 务 二 · 手 势 卡 片</span>
+    <h1>左右滑动，切换<b>中华美食</b></h1>
+    <p>共 4 道菜。左滑看下一道，右滑回上一道；到边界会给出提示，卡片切换带 0.3 秒过渡。</p>
+    <div class="wy_who">姓名 / 学号：张博鑫 / 24001010910　·　高级网页设计 · 2026-2027-1</div>
+  </header>
+
+  <div class="wy_tip">
+    <i>👉</i>
+    <span>请在手机（或浏览器设备模式）打开；卡片区横滑切换，<b>上下仍然可以滚动页面</b>。</span>
+  </div>
+
+  <!-- 卡片舞台：touch-action: pan-y 只接管横向手势 -->
+  <div class="wy_stage" id="wyStage">
+    <div class="wy_track" id="wyTrack">
+
+      <!-- 第 1 张 -->
+      <article class="wy_card wy_c1">
+        <span class="wy_no">01 / 04</span>
+        <span class="wy_icon">🦆</span>
+        <h2>北京烤鸭</h2>
+        <div class="wy_en">PEKING ROAST DUCK</div>
+        <p class="wy_desc">果木炭火慢烤，皮脆肉嫩、油亮枣红，片成薄片配荷叶饼、甜面酱与葱丝，一口下去层次分明。</p>
+        <div class="wy_meta"><span>京菜</span><span>果木炭烤</span><span>片皮卷饼</span></div>
+      </article>
+
+      <!-- 第 2 张 -->
+      <article class="wy_card wy_c2">
+        <span class="wy_no">02 / 04</span>
+        <span class="wy_icon">🌶️</span>
+        <h2>麻婆豆腐</h2>
+        <div class="wy_en">MAPPÓ TOFU</div>
+        <p class="wy_desc">嫩豆腐在红油里翻滚，郫县豆瓣与花椒面激出麻、辣、烫、香、酥、嫩、鲜，是川菜最直白的一张名片。</p>
+        <div class="wy_meta"><span>川菜</span><span>麻辣鲜香</span><span>下饭神器</span></div>
+      </article>
+
+      <!-- 第 3 张 -->
+      <article class="wy_card wy_c3">
+        <span class="wy_no">03 / 04</span>
+        <span class="wy_icon">🐔</span>
+        <h2>白切鸡</h2>
+        <div class="wy_en">STEAMED CHICKEN</div>
+        <p class="wy_desc">清远走地鸡浸熟后过冰水，鸡皮爽脆、肉质紧实带汁，蘸一碟姜葱蓉，吃的就是食材本味。</p>
+        <div class="wy_meta"><span>粤菜</span><span>原汁原味</span><span>姜葱蘸料</span></div>
+      </article>
+
+      <!-- 第 4 张 -->
+      <article class="wy_card wy_c4">
+        <span class="wy_no">04 / 04</span>
+        <span class="wy_icon">🍜</span>
+        <h2>兰州牛肉面</h2>
+        <div class="wy_en">LANZHOU BEEF NOODLES</div>
+        <p class="wy_desc">一清二白三红四绿五黄：清汤、白萝卜、红辣油、绿香菜蒜苗、黄亮面条，手工拉出的粗细全凭师傅手感。</p>
+        <div class="wy_meta"><span>西北面食</span><span>手工拉面</span><span>清汤牛肉</span></div>
+      </article>
+
+    </div>
+  </div>
+
+  <div class="wy_footer">
+    <div class="wy_counter">第 <b id="wyNow">1</b>/4 张</div>
+    <div class="wy_dots" id="wyDots">
+      <i class="wy_on"></i><i></i><i></i><i></i>
+    </div>
+  </div>
+
+  <div class="wy_nav">
+    <button type="button" id="wyPrev">← 上一道</button>
+    <button type="button" id="wyNext">下一道 →</button>
+  </div>
+
+  <div class="wy_toast" id="wyToast">已经是第一张</div>
+
+  <section class="wy_note">
+    <h3>实现要点</h3>
+    <ul>
+      <li>监听 <code>touchstart</code> 记起点，<code>touchend</code> 用 <code>changedTouches[0]</code> 算横向位移，阈值 <b>40px</b>。</li>
+      <li>容器 <code>touch-action: pan-y</code>：横向手势归脚本处理，纵向滚动仍交给浏览器，拖动时页面不会左右晃。</li>
+      <li>切换时 <code>transition: transform .3s</code>；切换后 <b>300ms 冷却</b>，防止快速连滑一次跳两张。</li>
+      <li>到第一张 / 最后一张时弹提示，并自动回弹，不会白屏。</li>
+    </ul>
+  </section>
+
+  <div class="wy_back">
+    <a href="mobile-tasks.html">查看任务二答题与验证 →</a>
+  </div>
+
+  <footer>张博鑫 · 24001010910 · 高级网页设计课堂实践</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 状态变量：统一 wy_ 前缀 ---------------- */
+  var wy_stage   = document.getElementById('wyStage');   // 手势容器
+  var wy_track   = document.getElementById('wyTrack');   // 卡片轨道
+  var wy_nowEl   = document.getElementById('wyNow');     // 第 x 张
+  var wy_dots    = document.getElementById('wyDots').children;
+  var wy_toast   = document.getElementById('wyToast');
+
+  var wy_total   = 4;          // 卡片总数
+  var wy_index   = 0;          // 当前第几张（从 0 开始）
+  var wy_startX  = 0;          // 按下时的横坐标
+  var wy_startY  = 0;          // 按下时的纵坐标
+  var wy_dx      = 0;          // 本帧横向位移
+  var wy_dy      = 0;          // 本帧纵向位移
+  var wy_dragging = false;     // 是否处于横向拖动
+  var wy_lockedAt = 0;         // 上次切换的时间戳，用于 300ms 冷却
+
+  var WY_THRESHOLD = 40;       // 滑动阈值：小于 40px 算误触，不切换
+  var WY_COOLDOWN  = 300;      // 冷却时间：切换后 300ms 内不再响应
+  var wy_toastTimer = null;
+
+  /* ---------------- 工具函数 ---------------- */
+  // 把轨道移动到第 index 张
+  function wy_render(animate) {
+    if (animate === false) {
+      wy_track.classList.add('wy_no_trans');   // 临时关掉过渡，用于拖拽回弹
+    } else {
+      wy_track.classList.remove('wy_no_trans');
+    }
+    wy_track.style.transform = 'translateX(' + (-wy_index * 100) + '%)';
+
+    // 同步底部计数与圆点
+    wy_nowEl.textContent = wy_index + 1;
+    for (var i = 0; i < wy_dots.length; i++) {
+      wy_dots[i].className = (i === wy_index) ? 'wy_on' : '';
+    }
+  }
+
+  // 边界 / 状态提示
+  function wy_showToast(text) {
+    wy_toast.textContent = text;
+    wy_toast.classList.add('wy_show');
+    clearTimeout(wy_toastTimer);
+    wy_toastTimer = setTimeout(function () {
+      wy_toast.classList.remove('wy_show');
+    }, 1400);
+  }
+
+  // 切换到下一张 / 上一张（含边界处理与冷却）
+  function wy_go(step) {
+    var wy_target = wy_index + step;
+
+    // 边界：第一张再往前 / 最后一张再往后
+    if (wy_target < 0) {
+      wy_showToast('已经是第一张');
+      wy_render(false);
+      return false;
+    }
+    if (wy_target > wy_total - 1) {
+      wy_showToast('已经是最后一张');
+      wy_render(false);
+      return false;
+    }
+
+    wy_index = wy_target;
+    wy_render(true);
+    return true;
+  }
+
+  /* ---------------- 触摸三件套 ---------------- */
+  // ① 手指按下：记录起点
+  wy_stage.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;   // 多指暂不处理
+    wy_startX = e.touches[0].clientX;
+    wy_startY = e.touches[0].clientY;
+    wy_dragging = false;
+    wy_track.classList.add('wy_no_trans'); // 拖拽期间跟手，不要过渡
+  }, { passive: true });
+
+  // ② 手指移动：只跟手，不在这里判定翻页
+  wy_stage.addEventListener('touchmove', function (e) {
+    if (e.touches.length !== 1) return;
+    wy_dx = e.touches[0].clientX - wy_startX;
+    wy_dy = e.touches[0].clientY - wy_startY;
+
+    // 横向位移明显大于纵向，才算"横滑"，避免和上下滚动抢
+    if (Math.abs(wy_dx) > Math.abs(wy_dy) && Math.abs(wy_dx) > 8) {
+      wy_dragging = true;
+      e.preventDefault();   // 阻止浏览器把手势解释成滚动 / 返回
+      // 跟手：在当前位置上叠加位移，并做 0.55 的阻尼，手感更稳
+      wy_track.style.transform =
+        'translateX(calc(' + (-wy_index * 100) + '% + ' + (wy_dx * 0.55) + 'px))';
+    }
+  }, { passive: false });   // 需要 preventDefault，必须 passive:false
+
+  // ③ 手指抬起：用 changedTouches[0] 计算最终位移，决定是否翻页
+  wy_stage.addEventListener('touchend', function (e) {
+    var wy_t = e.changedTouches[0];   // 抬手时 touches 里已经没有这根手指
+    if (!wy_t) return;
+
+    var wy_moveX = wy_t.clientX - wy_startX;
+    var wy_moveY = wy_t.clientY - wy_startY;
+    var wy_now = Date.now();
+
+    // 冷却期内直接回弹，防止快速连滑一次跳两张
+    if (wy_now - wy_lockedAt < WY_COOLDOWN) {
+      wy_render(true);
+      return;
+    }
+
+    // 阈值 + 方向判定：横向位移够大，且横向大于纵向
+    if (Math.abs(wy_moveX) >= WY_THRESHOLD && Math.abs(wy_moveX) > Math.abs(wy_moveY)) {
+      var wy_ok = (wy_moveX < 0) ? wy_go(1) : wy_go(-1);  // 左滑下一张，右滑上一张
+      if (wy_ok) {
+        wy_lockedAt = wy_now;   // 记下切换时间，进入 300ms 冷却
+      }
+    } else {
+      // 位移不够：算误触，回弹到原位
+      wy_render(true);
+      if (Math.abs(wy_moveX) < WY_THRESHOLD && Math.abs(wy_moveX) > 8) {
+        wy_showToast('滑动距离太短，已回弹');
+      }
+    }
+    wy_dragging = false;
+  });
+
+  // ④ touchcancel：被电话 / 通知打断时清理状态，避免卡在拖拽中
+  wy_stage.addEventListener('touchcancel', function () {
+    wy_dragging = false;
+    wy_render(true);
+  });
+
+  /* ---------------- 按钮（桌面也能演示） ---------------- */
+  document.getElementById('wyPrev').addEventListener('click', function () {
+    wy_go(-1);
+  });
+  document.getElementById('wyNext').addEventListener('click', function () {
+    wy_go(1);
+  });
+
+  /* ---------------- 初始渲染 ---------------- */
+  wy_render(false);
+})();
+</script>
+</body>
+</html>
