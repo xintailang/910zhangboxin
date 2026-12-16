@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 300">
+  <defs><linearGradient id="zbx_cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a2233"/><stop offset="1" stop-color="#2b1f3a"/></linearGradient></defs>
+  <rect width="690" height="300" fill="url(#zbx_cbg)"/>
+  <text x="30" y="52" fill="#f0f2f8" font-size="30" font-weight="bold" font-family="'Microsoft YaHei',sans-serif">我的十年CS收藏之路</text>
+  <text x="30" y="84" fill="#9aa3c0" font-size="16" font-family="'Microsoft YaHei',sans-serif">从第一把沙鹰到顶级蝴蝶刀 · 玩家秀</text>
+  <g>
+    <rect x="30" y="110" width="140" height="150" rx="10" fill="#232f47"/>
+    <path d="M60 200 L100 150 L130 165 L90 220 Z" fill="#c8a04a"/>
+    <text x="100" y="248" text-anchor="middle" fill="#c8a04a" font-size="13" font-family="Arial">2016 · 沙鹰</text>
+  </g>
+  <g>
+    <rect x="190" y="110" width="140" height="150" rx="10" fill="#28324e"/>
+    <path d="M215 190 L260 140 L300 160 L255 215 Z" fill="#5a8ac0"/>
+    <text x="260" y="248" text-anchor="middle" fill="#8fa8d0" font-size="13" font-family="Arial">2020 · 印花集</text>
+  </g>
+  <g>
+    <rect x="350" y="110" width="140" height="150" rx="10" fill="#33294e"/>
+    <path d="M375 200 Q 420 130 460 150 Q 430 160 445 175 Q 410 185 420 215 Z" fill="#9a6ad0"/>
+    <text x="420" y="248" text-anchor="middle" fill="#b08ad8" font-size="13" font-family="Arial">2024 · 伽玛刀</text>
+  </g>
+  <g>
+    <rect x="510" y="110" width="140" height="150" rx="10" fill="#3a2f2a"/>
+    <path d="M535 195 L580 140 L615 155 L570 212 Z" fill="#e0b25a"/>
+    <text x="580" y="248" text-anchor="middle" fill="#e0b25a" font-size="13" font-family="Arial">2026 · 蝴蝶刀</text>
+  </g>
+</svg>

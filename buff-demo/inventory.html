@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  库存页 - 饰品库存（分类筛选 + 搜索 + 磨损标签）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 库存</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <div class="zbx_header-title">饰品库存</div>
+      <div class="zbx_header-actions"><span class="zbx_icon" data-icon="cart"></span></div>
+    </div>
+    <nav class="zbx_tabs">
+      <a class="zbx_tab zbx_active">饰品库存</a>
+      <a class="zbx_tab" href="list.html?sort=hot">涨跌统计</a>
+      <a class="zbx_tab" href="store.html">快速出售</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="zbx_filter-bar">
+      <div class="zbx_searchbar" style="flex:1">
+        <span class="zbx_icon" data-icon="search"></span>
+        <input id="zbx_inv_search" placeholder="搜索">
+      </div>
+      <a class="zbx_filter-btn" href="list.html">价格 ⇅</a>
+      <span class="zbx_filter-btn"><span class="zbx_icon" data-icon="box"></span></span>
+      <span class="zbx_filter-btn"><span class="zbx_icon" data-icon="filter"></span></span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:12px;color:#888">
+      <span class="zbx_icon" data-icon="star" style="color:#4a7bf0"></span>归暮
+      <button class="zbx_btn zbx_btn-ghost zbx_btn-sm" style="width:auto" onclick="zbx_toast('演示：添加Steam账号')">+ 添加Steam账号</button>
+    </div>
+    <div class="zbx_count-tip" id="zbx_inv_count">件数: 18 估值: ¥59.78</div>
+    <div class="zbx_subtabs" id="zbx_inv_tabs">
+      <a class="zbx_subtab zbx_active" onclick="zbx_set_inv_tab('all')">可出售</a>
+      <a class="zbx_subtab" onclick="zbx_set_inv_tab('cool')">冷却中</a>
+      <a class="zbx_subtab" onclick="zbx_set_inv_tab('case')">武器箱</a>
+    </div>
+
+    <div class="zbx_inv-grid" id="zbx_inv_grid" style="margin-top:12px"></div>
+    <div style="height:20px"></div>
+  </main>
+
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html" class="zbx_active"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我<i class="zbx_nav-badge">4</i></a>
+  </nav>
+
+  <script src="js/zbx_common.js"></script>
+  <script>
+    let zbx_invTab = 'all', zbx_kw = '';
+    const zbx_wearClass = { '高级': 'zbx_wear-1', '久经沙场': 'zbx_wear-2', '战痕累累': 'zbx_wear-3', '崭新出厂': 'zbx_wear-1', '略有磨损': 'zbx_wear-2' };
+
+    async function zbx_load() {
+      const zbx_res = await zbx_request('/items?size=12&sort=new');
+      if (zbx_res.code !== 0) return;
+      let zbx_list = zbx_res.data.list;
+      if (zbx_kw) zbx_list = zbx_list.filter((it) => it.zbx_name.includes(zbx_kw));
+      if (zbx_invTab === 'cool') zbx_list = zbx_list.filter((_, i) => i % 3 === 0);
+      if (zbx_invTab === 'case') zbx_list = zbx_list.filter((it) => it.zbx_name.includes('XM'));
+      document.getElementById('zbx_inv_count').textContent = `件数: ${zbx_res.data.total} 估值: ¥${zbx_list.reduce((s, i) => s + Number(i.zbx_price || 0), 0).toFixed(2)}`;
+      document.getElementById('zbx_inv_grid').innerHTML = zbx_list.map((it) => {
+        const zbx_wc = zbx_wearClass[it.zbx_wear] || 'zbx_wear-1';
+        const zbx_fv = Number(it.zbx_float || 0);
+        return `<a class="zbx_inv-card zbx_fade-in" href="detail.html?id=${it.zbx_id}">
+          <div class="zbx_goods-img-wrap">
+            <span class="zbx_wear-tag ${zbx_wc}">${it.zbx_wear || '高级'}</span>
+            ${it.zbx_stattrak ? '<span class="zbx_goods-tag" style="left:auto;right:6px;background:#4a90d9">StatTrak™</span>' : ''}
+            <img class="zbx_goods-img" src="${it.zbx_image}" alt="${it.zbx_name}">
+            <div class="zbx_float-bar"><i style="width:${Math.max(5, zbx_fv * 100)}%;background:#5a9e6f"></i><i style="flex:1;background:#ddd"></i></div>
+          </div>
+          <div class="zbx_goods-info">
+            <div class="zbx_goods-name">${it.zbx_name}</div>
+            <div class="zbx_goods-price">${zbx_price(it.zbx_price)}</div>
+            ${it.zbx_stattrak ? '<div class="zbx_goods-meta"><span>¥4.8购入</span></div>' : ''}
+          </div>
+        </a>`;
+      }).join('') || '<div class="zbx_empty" style="grid-column:1/-1"><div class="zbx_logo">BUFF</div><p>暂无饰品</p></div>';
+    }
+
+    function zbx_set_inv_tab(tab) {
+      zbx_invTab = tab;
+      document.querySelectorAll('#zbx_inv_tabs .zbx_subtab').forEach((el, i) =>
+        el.classList.toggle('zbx_active', ['all','cool','case'][i] === tab));
+      zbx_load();
+    }
+    document.getElementById('zbx_inv_search').addEventListener('input', (e) => { zbx_kw = e.target.value.trim(); zbx_load(); });
+    zbx_load();
+  </script>
+</body>
+</html>

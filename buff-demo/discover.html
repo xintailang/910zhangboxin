@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  发现页 - 资讯轮播 + 赛事比分 + 新闻列表
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 发现</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <div class="zbx_header-title">发现</div>
+      <div class="zbx_header-actions">
+        <span class="zbx_icon" data-icon="search"></span>
+        <span class="zbx_icon" data-icon="user"></span>
+      </div>
+    </div>
+    <nav class="zbx_tabs" id="zbx_discover_tabs">
+      <a class="zbx_tab zbx_active" onclick="zbx_set_tab('')">发现</a>
+      <a class="zbx_tab" onclick="zbx_set_tab('话题')">话题</a>
+      <a class="zbx_tab" onclick="zbx_set_tab('视频')">视频</a>
+      <a class="zbx_tab" onclick="zbx_set_tab('玩家秀')">玩家秀</a>
+      <a class="zbx_tab" onclick="zbx_set_tab('赛事')">赛事</a>
+      <a class="zbx_tab" onclick="zbx_set_tab('专栏')">专栏</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 轮播图（带标题条） -->
+    <div class="zbx_banner" id="zbx_banner">
+      <img src="images/news-falcons.svg" class="zbx_active" alt="Falcons官宣">
+      <img src="images/news-major.svg" alt="新加坡Major">
+      <img src="images/news-collection.svg" alt="收藏故事">
+      <div class="zbx_banner-caption" id="zbx_banner_caption">Falcons官宣下放kyousuke和karrigan</div>
+      <div class="zbx_dots" id="zbx_dots"></div>
+    </div>
+
+    <!-- 赛事比分（已结束） -->
+    <div class="zbx_match-bar">
+      <div class="zbx_match-card">
+        <div class="zbx_match-time">已结束 昨天 14:30</div>
+        <div class="zbx_match-teams">
+          <span class="zbx_team-logo zbx_team-g2">G2</span>
+          <span class="zbx_match-score"><b class="zbx_win">2</b> : 1</span>
+          <span class="zbx_team-logo zbx_team-1win">1w</span>
+        </div>
+        <div class="zbx_team-names"><span>G2</span><span>1win</span></div>
+      </div>
+      <div class="zbx_match-card">
+        <div class="zbx_match-time">已结束 昨天 18:45</div>
+        <div class="zbx_match-teams">
+          <span class="zbx_team-logo zbx_team-navi">NAVI</span>
+          <span class="zbx_match-score">1 : <b class="zbx_win">3</b></span>
+          <span class="zbx_team-logo zbx_team-furia">FU</span>
+        </div>
+        <div class="zbx_team-names"><span>Natus Vincere</span><span>FURIA</span></div>
+      </div>
+      <a class="zbx_match-more" href="discover.html">更多比赛 ›</a>
+    </div>
+
+    <!-- 新闻列表 -->
+    <div id="zbx_news_list" style="margin-top:8px"></div>
+    <div style="height:10px"></div>
+  </main>
+
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html" class="zbx_active"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我<i class="zbx_nav-badge">4</i></a>
+  </nav>
+
+  <script src="js/zbx_common.js"></script>
+  <script>
+    let zbx_cat = '';
+
+    // 新闻加载
+    async function zbx_load_news() {
+      const zbx_path = '/news' + (zbx_cat ? '?category=' + encodeURIComponent(zbx_cat) : '');
+      const zbx_res = await zbx_request(zbx_path);
+      if (zbx_res.code !== 0) return;
+      document.getElementById('zbx_news_list').innerHTML = zbx_res.data.list.map((n) => `
+        <a class="zbx_post zbx_fade-in" href="news_detail.html?id=${n.zbx_id}">
+          <div class="zbx_post-head">
+            <img class="zbx_post-avatar" src="${n.zbx_avatar || 'images/avatar2.svg'}" alt="">
+            <div>
+              <div class="zbx_post-nick">${n.zbx_author}<span class="zbx_post-level">Lv${(n.zbx_id % 5) + 1}</span></div>
+              <div class="zbx_post-time">${n.zbx_id % 2 ? '1小时前' : '3小时前'}</div>
+            </div>
+          </div>
+          <div class="zbx_post-text">${n.zbx_title}</div>
+          <div class="zbx_post-summary">${n.zbx_summary || ''}<span class="zbx_post-full">...全文</span></div>
+          ${n.zbx_image ? `<img class="zbx_post-img" src="${n.zbx_image}" alt="">` : ''}
+          <div class="zbx_post-actions">
+            <span><span class="zbx_icon" data-icon="logout"></span> 分享</span>
+            <span><span class="zbx_icon" data-icon="chat"></span> ${n.zbx_comments ?? 0}</span>
+            <span><span class="zbx_icon" data-icon="star"></span> ${n.zbx_likes}</span>
+          </div>
+        </a>`).join('');
+      zbx_render_icons(document.getElementById('zbx_news_list'));
+    }
+
+    function zbx_set_tab(cat) {
+      zbx_cat = cat;
+      document.querySelectorAll('#zbx_discover_tabs .zbx_tab').forEach((el, i) => {
+        el.classList.toggle('zbx_active', el.textContent.trim() === (cat || '发现'));
+      });
+      zbx_load_news();
+    }
+
+    // 轮播图（自动播放 + 指示点点击）
+    let zbx_idx = 0;
+    const zbx_imgs = document.querySelectorAll('#zbx_banner img');
+    const zbx_dots = document.getElementById('zbx_dots');
+    zbx_imgs.forEach((_, i) => {
+      const d = document.createElement('span');
+      d.className = 'zbx_dot' + (i === 0 ? ' zbx_active' : '');
+      d.onclick = () => zbx_show(i);
+      zbx_dots.appendChild(d);
+    });
+    function zbx_show(i) {
+      zbx_idx = i;
+      const zbx_titles = ['Falcons官宣下放kyousuke和karrigan', '新加坡Major即将开赛，BUFF推出专属活动', '玩家秀：我的十年CS收藏之路'];
+      document.getElementById('zbx_banner_caption').textContent = zbx_titles[i] || '';
+      zbx_imgs.forEach((img, j) => img.classList.toggle('zbx_active', j === i));
+      document.querySelectorAll('#zbx_dots .zbx_dot').forEach((d, j) => d.classList.toggle('zbx_active', j === i));
+    }
+    setInterval(() => zbx_show((zbx_idx + 1) % zbx_imgs.length), 3500);
+
+    zbx_load_news();
+  </script>
+</body>
+</html>

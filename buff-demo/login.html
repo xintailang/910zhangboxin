@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  登录页 - 表单校验 + JWT 登录态保持
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 登录</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body style="padding:0">
+  <div class="zbx_auth-page">
+    <canvas class="zbx_canvas-bg" id="zbx_login_canvas" style="z-index:0"></canvas>
+    <div class="zbx_auth-logo" style="position:relative;z-index:1">
+      <h1>BUFF</h1>
+      <p>网易BUFF · 饰品交易平台</p>
+    </div>
+    <div class="zbx_auth-box" style="position:relative;z-index:1">
+      <h3 style="margin-bottom:20px;font-size:18px">登录账号</h3>
+      <div class="zbx_form-group">
+        <label for="zbx_username">用户名</label>
+        <input class="zbx_form-control" id="zbx_username" placeholder="请输入用户名（演示：admin）" autocomplete="username">
+        <div class="zbx_form-error" id="zbx_username_err"></div>
+      </div>
+      <div class="zbx_form-group">
+        <label for="zbx_password">密码</label>
+        <input class="zbx_form-control" id="zbx_password" type="password" placeholder="请输入密码（演示：admin123）" autocomplete="current-password">
+        <div class="zbx_form-error" id="zbx_password_err"></div>
+      </div>
+      <button class="zbx_btn" id="zbx_login_btn">登 录</button>
+      <div class="zbx_auth-links">
+        <a href="register.html">注册新账号</a>
+        <a href="index.html">返回首页</a>
+      </div>
+      <p style="font-size:11px;color:#aaa;margin-top:16px;text-align:center">演示账号：admin / admin123（管理员）<br>player01 / 123456（普通用户）</p>
+    </div>
+  </div>
+  <script src="js/zbx_common.js"></script>
+  <script>
+    zbx_canvas_particles(document.getElementById('zbx_login_canvas'));
+
+    document.getElementById('zbx_login_btn').addEventListener('click', async () => {
+      const zbx_ok = zbx_validate([
+        { id: 'zbx_username', test: (v) => v.length > 0, msg: '请输入用户名' },
+        { id: 'zbx_password', test: (v) => v.length >= 6, msg: '密码至少6位' }
+      ]);
+      if (!zbx_ok) return;
+      const zbx_btn = document.getElementById('zbx_login_btn');
+      zbx_btn.disabled = true; zbx_btn.textContent = '登录中...';
+      const zbx_res = await zbx_request('/login', {
+        method: 'POST',
+        body: {
+          username: document.getElementById('zbx_username').value.trim(),
+          password: document.getElementById('zbx_password').value
+        }
+      });
+      zbx_btn.disabled = false; zbx_btn.textContent = '登 录';
+      if (zbx_res.code === 0) {
+        localStorage.setItem('zbx_token', zbx_res.data.token);
+        localStorage.setItem('zbx_user', JSON.stringify(zbx_res.data.user));
+        zbx_toast('登录成功');
+        console.log('[zbx] 登录用户信息:', zbx_res.data.user);
+        setTimeout(() => location.href = zbx_res.data.user.role === 1 ? 'admin/index.html' : 'index.html', 800);
+      } else {
+        zbx_toast(zbx_res.msg);
+        if (zbx_res.code === 401) document.getElementById('zbx_password_err').textContent = zbx_res.msg;
+      }
+    });
+    document.getElementById('zbx_password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('zbx_login_btn').click();
+    });
+  </script>
+</body>
+</html>

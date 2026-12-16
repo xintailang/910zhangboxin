@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  店铺页 - 出售管理（在售中/预售中/急售中，空状态展示）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 店铺</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <div class="zbx_header-title" style="display:flex;gap:14px;align-items:center">
+        <span class="zbx_active" style="color:#4a7bf0">出售</span>
+        <span style="font-size:13px;color:#999">出租</span>
+        <span style="font-size:13px;color:#999">待发货</span>
+        <span style="font-size:13px;color:#999">还价管理</span>
+      </div>
+      <div class="zbx_header-actions"><span style="font-size:11px;color:#3ab54a">● 在线</span></div>
+    </div>
+    <div class="zbx_subtabs">
+      <a class="zbx_subtab zbx_active" onclick="zbx_set_tab('sale')">在售中</a>
+      <a class="zbx_subtab" onclick="zbx_set_tab('pre')">预售中</a>
+      <a class="zbx_subtab" onclick="zbx_set_tab('urgent')">急售中</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="zbx_filter-bar">
+      <div class="zbx_searchbar" style="flex:1"><span class="zbx_icon" data-icon="search"></span><input id="zbx_store_search" placeholder="搜索"></div>
+      <a class="zbx_filter-btn" href="list.html">价格 ⇅</a>
+      <span class="zbx_filter-btn"><span class="zbx_icon" data-icon="box"></span></span>
+      <span class="zbx_filter-btn"><span class="zbx_icon" data-icon="filter"></span></span>
+    </div>
+    <div class="zbx_count-tip" id="zbx_store_count">件数: 0 估值: ¥0</div>
+
+    <div id="zbx_store_content">
+      <div class="zbx_empty">
+        <div class="zbx_logo">BUFF</div>
+        <p>暂无在售饰品</p>
+      </div>
+    </div>
+    <div style="text-align:center;padding:10px">
+      <a class="zbx_btn zbx_btn-ghost zbx_btn-sm" style="width:auto" href="inventory.html">从库存上架饰品</a>
+    </div>
+    <div style="height:20px"></div>
+  </main>
+
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html" style="display:none"></a>
+    <a href="discover.html"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html" class="zbx_active"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我<i class="zbx_nav-badge">4</i></a>
+  </nav>
+  <script src="js/zbx_common.js"></script>
+  <script>
+    // 店铺页三个 tab 切换（数据从接口加载，演示账号暂无在售饰品）
+    async function zbx_set_tab(tab) {
+      document.querySelectorAll('.zbx_subtabs .zbx_subtab').forEach((el, i) =>
+        el.classList.toggle('zbx_active', ['sale','pre','urgent'][i] === tab));
+      const zbx_res = await zbx_request('/items?size=20&sort=' + (tab === 'urgent' ? 'hot' : 'new'), { silent: true });
+      if (zbx_res.code !== 0) return;
+      // 演示：在售饰品取部分数据（正式用户数据由 user_id 关联订单表）
+      const zbx_list = tab === 'sale' ? zbx_res.data.list.slice(0, 0) : zbx_res.data.list.slice(0, 0);
+      document.getElementById('zbx_store_count').textContent = `件数: ${zbx_list.length} 估值: ¥0`;
+      document.getElementById('zbx_store_content').innerHTML = zbx_list.length
+        ? `<div class="zbx_inv-grid">${zbx_list.map((it) => `<a class="zbx_inv-card" href="detail.html?id=${it.zbx_id}"><img class="zbx_goods-img" src="${it.zbx_image}"><div class="zbx_goods-info"><div class="zbx_goods-name">${it.zbx_name}</div><div class="zbx_goods-price">${zbx_price(it.zbx_price)}</div></div></a>`).join('')}</div>`
+        : '<div class="zbx_empty"><div class="zbx_logo">BUFF</div><p>暂无在售饰品</p></div>';
+    }
+  </script>
+</body>
+</html>

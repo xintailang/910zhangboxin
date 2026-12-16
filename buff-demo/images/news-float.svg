@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 300">
+  <rect width="690" height="300" fill="#141b26"/>
+  <text x="30" y="52" fill="#f0f2f8" font-size="30" font-weight="bold" font-family="'Microsoft YaHei',sans-serif">一文看懂 CSGO 磨损机制</text>
+  <text x="30" y="84" fill="#8fa0bc" font-size="16" font-family="'Microsoft YaHei',sans-serif">崭新出厂 → 战痕累累 · 专栏</text>
+  <!-- 磨损色带 -->
+  <g font-family="'Microsoft YaHei',sans-serif" font-size="14" text-anchor="middle">
+    <rect x="30" y="120" width="118" height="60" rx="8" fill="#3fa66a"/>
+    <text x="89" y="156" fill="#fff">崭新出厂</text>
+    <rect x="158" y="120" width="118" height="60" rx="8" fill="#7ab648"/>
+    <text x="217" y="156" fill="#fff">略有磨损</text>
+    <rect x="286" y="120" width="118" height="60" rx="8" fill="#d8b04a"/>
+    <text x="345" y="156" fill="#fff">久经沙场</text>
+    <rect x="414" y="120" width="118" height="60" rx="8" fill="#c06a3a"/>
+    <text x="473" y="156" fill="#fff">破损不堪</text>
+    <rect x="542" y="120" width="118" height="60" rx="8" fill="#b04a4a"/>
+    <text x="601" y="156" fill="#fff">战痕累累</text>
+  </g>
+  <!-- 磨损值刻度 -->
+  <g stroke="#3a4a66" stroke-width="2">
+    <path d="M30 210 H660"/>
+    <path d="M30 204 v12 M188 204 v12 M346 204 v12 M504 204 v12 M660 204 v12"/>
+  </g>
+  <g fill="#7c8aa8" font-size="13" font-family="Arial" text-anchor="middle">
+    <text x="30" y="240">0.00</text><text x="188" y="240">0.07</text><text x="346" y="240">0.15</text><text x="504" y="240">0.38</text><text x="660" y="240">1.00</text>
+  </g>
+  <text x="30" y="278" fill="#5a90d8" font-size="15" font-family="'Microsoft YaHei',sans-serif">最佳选购区间：崭新 0.00~0.07 ｜ 略磨 0.07~0.15</text>
+</svg>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  后台管理 - 分类管理
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF后台 - 分类管理</title>
+  <link rel="stylesheet" href="../css/zbx_main.css">
+</head>
+<body>
+  <div class="zbx_admin-shell" style="display:flex;min-height:100vh">
+    <aside class="zbx_side" style="width:200px;background:#1e2330;color:#fff;flex-shrink:0;padding-top:18px">
+      <h3 style="text-align:center;font-size:19px;letter-spacing:2px;padding:8px 0 26px;color:#4a7bf0">BUFF 管理</h3>
+      <a href="index.html" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">📊 仪表盘</a>
+      <a href="items.html" class="" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🔫 饰品管理</a>
+      <a href="news.html" class="" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">📰 资讯管理</a>
+      <a href="users.html" class="" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">👥 用户管理</a>
+      <a href="categories.html" class="zbx_active" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🏷️ 分类管理</a>
+      <a href="../index.html" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🌐 返回前台</a>
+      <a href="javascript:;" onclick="zbx_logout()" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🚪 退出登录</a>
+    </aside>
+    <main style="flex:1;padding:22px 28px;min-width:0;background:#f0f2f5">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h2 style="font-size:22px">分类管理</h2>
+        <span style="font-size:13px;color:#888">共 <b id="zbx_total">0</b> 条记录</span>
+      </div>
+      <div class="zbx_table-wrap" style="background:#fff;border-radius:10px;padding:18px">
+        <div class="zbx_toolbar" style="display:flex;gap:10px;margin-bottom:14px">
+          <input id="zbx_search_input" placeholder="搜索关键词..." style="border:1px solid #ddd;border-radius:6px;padding:8px 10px;width:240px">
+          <button class="zbx_btn zbx_btn-sm" style="width:auto" onclick="zbx_search()">搜索</button>
+          <button class="zbx_btn zbx_btn-sm" style="width:auto" onclick="zbx_open_add()">+ 新增分类管理</button>
+        </div>
+        <table class="zbx_table" style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr><th style="padding:10px 8px;text-align:left;border-bottom:1px solid #eee;background:#f8f9fb">ID</th><th style="padding:10px 8px;text-align:left;border-bottom:1px solid #eee;background:#f8f9fb">分类名</th><th style="padding:10px 8px;text-align:left;border-bottom:1px solid #eee;background:#f8f9fb">图标类名</th><th style="padding:10px 8px;text-align:left;border-bottom:1px solid #eee;background:#f8f9fb">主题色</th><th style="padding:10px 8px;text-align:left;border-bottom:1px solid #eee;background:#f8f9fb">排序</th><th>操作</th></tr></thead>
+          <tbody id="zbx_tbody"></tbody>
+        </table>
+        <div class="zbx_pagination" id="zbx_pager" style="display:flex;gap:6px;justify-content:flex-end;margin-top:14px;align-items:center"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="zbx_modal-mask" id="zbx_modal">
+    <div class="zbx_modal">
+      <h3 id="zbx_modal_title">分类管理</h3>
+      <form id="zbx_form" onsubmit="return false"></form>
+      <div class="zbx_modal-actions" style="display:flex;gap:10px;margin-top:16px">
+        <button class="zbx_btn" onclick="zbx_save()">保存</button>
+        <button class="zbx_btn zbx_btn-ghost" onclick="zbx_close_modal()">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/zbx_common.js"></script>
+  <script src="../js/zbx_admin.js"></script>
+  <script>
+    zbx_create_admin({
+      api: 'categories', title: '分类管理',
+      columns: [{"key":"zbx_id","label":"ID"},{"key":"zbx_name","label":"分类名"},{"key":"zbx_icon","label":"图标类名"},{"key":"zbx_color","label":"主题色"},{"key":"zbx_sort","label":"排序"}],
+      form: [{"key":"zbx_name","label":"分类名","type":"text"},{"key":"zbx_icon","label":"图标类名","type":"text"},{"key":"zbx_color","label":"主题色","type":"text"},{"key":"zbx_sort","label":"排序","type":"number"}]
+    });
+  </script>
+</body>
+</html>

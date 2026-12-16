@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  注册页 - 用户名/密码/邮箱校验 + 注册接口
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 注册</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body style="padding:0">
+  <div class="zbx_auth-page">
+    <div class="zbx_auth-logo">
+      <h1>BUFF</h1>
+      <p>注册新账号</p>
+    </div>
+    <div class="zbx_auth-box">
+      <div class="zbx_form-group">
+        <label for="zbx_username">用户名</label>
+        <input class="zbx_form-control" id="zbx_username" placeholder="4-20位字母数字下划线">
+        <div class="zbx_form-error" id="zbx_username_err"></div>
+      </div>
+      <div class="zbx_form-group">
+        <label for="zbx_nickname">昵称</label>
+        <input class="zbx_form-control" id="zbx_nickname" placeholder="你的昵称">
+        <div class="zbx_form-error" id="zbx_nickname_err"></div>
+      </div>
+      <div class="zbx_form-group">
+        <label for="zbx_password">密码</label>
+        <input class="zbx_form-control" id="zbx_password" type="password" placeholder="至少6位">
+        <div class="zbx_form-error" id="zbx_password_err"></div>
+      </div>
+      <div class="zbx_form-group">
+        <label for="zbx_password2">确认密码</label>
+        <input class="zbx_form-control" id="zbx_password2" type="password" placeholder="再次输入密码">
+        <div class="zbx_form-error" id="zbx_password2_err"></div>
+      </div>
+      <div class="zbx_form-group">
+        <label for="zbx_email">邮箱</label>
+        <input class="zbx_form-control" id="zbx_email" type="email" placeholder="用于账号验证">
+        <div class="zbx_form-error" id="zbx_email_err"></div>
+      </div>
+      <button class="zbx_btn" id="zbx_reg_btn">注 册</button>
+      <div class="zbx_auth-links"><a href="login.html">已有账号？去登录</a></div>
+    </div>
+  </div>
+  <script src="js/zbx_common.js"></script>
+  <script>
+    document.getElementById('zbx_reg_btn').addEventListener('click', async () => {
+      const zbx_ok = zbx_validate([
+        { id: 'zbx_username', test: (v) => /^\w{4,20}$/.test(v), msg: '用户名需4-20位字母数字下划线' },
+        { id: 'zbx_nickname', test: (v) => v.length > 0 && v.length <= 20, msg: '昵称需1-20位' },
+        { id: 'zbx_password', test: (v) => v.length >= 6, msg: '密码至少6位' },
+        { id: 'zbx_password2', test: (v) => v === document.getElementById('zbx_password').value && v.length >= 6, msg: '两次密码不一致' },
+        { id: 'zbx_email', test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), msg: '邮箱格式不正确' }
+      ]);
+      if (!zbx_ok) return;
+      const zbx_res = await zbx_request('/register', {
+        method: 'POST',
+        body: {
+          username: document.getElementById('zbx_username').value.trim(),
+          password: document.getElementById('zbx_password').value,
+          nickname: document.getElementById('zbx_nickname').value.trim()
+        }
+      });
+      if (zbx_res.code === 0) {
+        zbx_toast('注册成功，请登录');
+        setTimeout(() => location.href = 'login.html', 1000);
+      } else {
+        zbx_toast(zbx_res.msg);
+        if (zbx_res.code === 409) document.getElementById('zbx_username_err').textContent = zbx_res.msg;
+      }
+    });
+  </script>
+</body>
+</html>

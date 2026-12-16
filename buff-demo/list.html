@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  栏目/列表页 - 饰品市场（分类筛选 + 排序 + 搜索 + 分页）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BUFF - 饰品市场</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <a class="zbx_icon" data-icon="back" href="index.html"></a>
+      <div class="zbx_header-title">饰品市场</div>
+      <a class="zbx_icon" data-icon="cart" href="store.html"></a>
+    </div>
+    <nav class="zbx_tabs" id="zbx_cats_tabs"><a class="zbx_tab zbx_active">全部</a></nav>
+  </header>
+
+  <main>
+    <div class="zbx_filter-bar">
+      <div class="zbx_searchbar" style="flex:1">
+        <span class="zbx_icon" data-icon="search"></span>
+        <input type="text" id="zbx_list_search" placeholder="搜索饰品名称">
+      </div>
+      <a class="zbx_filter-btn" id="zbx_sort_btn"><span class="zbx_icon" data-icon="filter"></span>价格</a>
+      <span class="zbx_filter-btn" style="font-size:12px;color:#aaa" id="zbx_sort_label"></span>
+    </div>
+
+    <div class="zbx_count-tip" id="zbx_count">件数: 0 估值: ¥0</div>
+    <div class="zbx_inv-grid" id="zbx_list_grid"></div>
+    <div class="zbx_pagination" id="zbx_pager"></div>
+    <div style="height:20px"></div>
+  </main>
+
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我</a>
+  </nav>
+
+  <script src="js/zbx_common.js"></script>
+  <script>
+    // 状态
+    let zbx_page = 1;
+    let zbx_sort = new URLSearchParams(location.search).get('sort') || 'default';
+    let zbx_cat = new URLSearchParams(location.search).get('category') || '';
+    let zbx_kw = '';
+    const zbx_sortNames = { default: '综合', price_asc: '价格↑', price_desc: '价格↓', hot: '热门', new: '最新' };
+
+    // 分类 tab 渲染
+    async function zbx_init_cats() {
+      const zbx_res = await zbx_request('/categories');
+      if (zbx_res.code !== 0) return;
+      const zbx_html = `<a class="zbx_tab ${!zbx_cat ? 'zbx_active' : ''}" onclick="zbx_set_cat('')">全部</a>` +
+        zbx_res.data.list.map((c) =>
+          `<a class="zbx_tab ${zbx_cat == c.zbx_id ? 'zbx_active' : ''}" onclick="zbx_set_cat(${c.zbx_id})">${c.zbx_name}</a>`
+        ).join('');
+      document.getElementById('zbx_cats_tabs').innerHTML = zbx_html;
+    }
+
+    function zbx_set_cat(id) { zbx_cat = id; zbx_page = 1; zbx_init_cats(); zbx_load(); }
+
+    // 列表数据加载（列表接口 / 搜索接口）
+    async function zbx_load() {
+      const zbx_path = zbx_kw
+        ? `/items/search?kw=${encodeURIComponent(zbx_kw)}&page=${zbx_page}&size=12`
+        : `/items?page=${zbx_page}&size=12&sort=${zbx_sort}${zbx_cat ? '&category=' + zbx_cat : ''}`;
+      const zbx_res = await zbx_request(zbx_path);
+      if (zbx_res.code !== 0) return;
+      const zbx_d = zbx_res.data;
+      document.getElementById('zbx_count').textContent = zbx_kw
+        ? `搜索"${zbx_kw}" 结果: ${zbx_d.total} 件`
+        : `件数: ${zbx_d.total} 估值: ¥${zbx_d.list.reduce((s, i) => s + Number(i.zbx_price || 0), 0).toFixed(2)}`;
+      document.getElementById('zbx_sort_label').textContent = zbx_sortNames[zbx_sort] || '';
+      document.getElementById('zbx_list_grid').innerHTML = zbx_d.list.map((it) => `
+        <a class="zbx_inv-card zbx_fade-in" href="detail.html?id=${it.zbx_id}">
+          <div class="zbx_goods-img-wrap">
+            <span class="zbx_wear-tag ${!it.zbx_wear && it.zbx_rarity === '卓越' ? 'zbx_wear-2' : 'zbx_wear-1'}">${it.zbx_wear || it.zbx_rarity || '全新'}</span>
+            <img class="zbx_goods-img" src="${it.zbx_image}" alt="${it.zbx_name}">
+          </div>
+          <div class="zbx_goods-info">
+            <div class="zbx_goods-name">${it.zbx_name}</div>
+            <div class="zbx_goods-price">${zbx_price(it.zbx_price)}</div>
+            <div class="zbx_goods-meta"><span>${it.zbx_rarity || '普通'}</span><span>${it.zbx_stock}件在售</span></div>
+          </div>
+        </a>`).join('') || '<div class="zbx_empty" style="grid-column:1/-1"><div class="zbx_logo">BUFF</div><p>暂无相关数据</p></div>';
+      // 分页按钮
+      const zbx_pages = Math.ceil(zbx_d.total / 12) || 1;
+      let zbx_html = `<button onclick="zbx_page=Math.max(1,zbx_page-1);zbx_load()">上一页</button>`;
+      for (let i = 1; i <= zbx_pages; i++) {
+        zbx_html += `<button class="${i === zbx_page ? 'zbx_active' : ''}" onclick="zbx_page=${i};zbx_load()">${i}</button>`;
+      }
+      zbx_html += `<button onclick="zbx_page=Math.min(${zbx_pages},zbx_page+1);zbx_load()">下一页</button>`;
+      document.getElementById('zbx_pager').innerHTML = zbx_html;
+    }
+
+    // 交互事件（搜索过滤 + 排序切换）
+    document.getElementById('zbx_list_search').addEventListener('input', (e) => {
+      zbx_kw = e.target.value.trim(); zbx_page = 1; zbx_load();
+    });
+    document.getElementById('zbx_sort_btn').addEventListener('click', () => {
+      const zbx_order = ['default', 'price_asc', 'price_desc', 'hot', 'new'];
+      zbx_sort = zbx_order[(zbx_order.indexOf(zbx_sort) + 1) % zbx_order.length];
+      zbx_page = 1; zbx_load();
+    });
+
+    zbx_init_cats();
+    zbx_load();
+  </script>
+</body>
+</html>

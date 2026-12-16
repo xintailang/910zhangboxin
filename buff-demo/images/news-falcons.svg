@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 260">
+  <defs>
+    <linearGradient id="zbx_fbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e141b"/><stop offset="1" stop-color="#1c2b23"/>
+    </linearGradient>
+    <linearGradient id="zbx_fbody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#31473a"/><stop offset="1" stop-color="#16211b"/>
+    </linearGradient>
+  </defs>
+  <rect width="690" height="260" fill="url(#zbx_fbg)"/>
+  <g stroke="#3d5a4c" fill="none" opacity=".55">
+    <path d="M-40 210 Q 200 -60 740 50"/>
+    <path d="M-60 250 Q 260 -20 760 120"/>
+    <path d="M-80 290 Q 300 20 780 190"/>
+  </g>
+  <!-- 左侧人物剪影 -->
+  <g>
+    <circle cx="262" cy="104" r="56" fill="#2b3c31"/>
+    <circle cx="262" cy="98" r="40" fill="#3d5344"/>
+    <path d="M222 92 q10 -46 42 -44 q34 0 40 46 q-16 -22 -42 -22 q-28 0 -40 20z" fill="#1a251f"/>
+    <path d="M182 260 q18 -84 80 -84 q62 0 80 84z" fill="url(#zbx_fbody)"/>
+    <rect x="230" y="196" width="64" height="12" rx="6" fill="#0f1712"/>
+  </g>
+  <!-- 右侧人物剪影（戴眼镜） -->
+  <g>
+    <circle cx="438" cy="108" r="60" fill="#2e4034"/>
+    <circle cx="438" cy="102" r="43" fill="#42594a"/>
+    <path d="M394 96 q12 -48 46 -46 q36 0 42 48 q-18 -24 -44 -24 q-28 0 -44 22z" fill="#1a251f"/>
+    <g stroke="#c8d4cc" stroke-width="3" fill="none" opacity=".85">
+      <rect x="404" y="98" width="28" height="20" rx="9"/>
+      <rect x="444" y="98" width="28" height="20" rx="9"/>
+      <path d="M432 106 h12"/>
+    </g>
+    <path d="M352 260 q20 -88 86 -88 q66 0 86 88z" fill="url(#zbx_fbody)"/>
+    <rect x="404" y="196" width="68" height="12" rx="6" fill="#0f1712"/>
+  </g>
+  <!-- 队标 -->
+  <g transform="translate(596,26)">
+    <rect width="66" height="66" rx="14" fill="#122019" stroke="#3d5a4c"/>
+    <text x="33" y="43" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="24" fill="#7fd6a0">FLC</text>
+  </g>
+  <rect x="0" y="196" width="690" height="64" fill="#000" opacity=".55"/>
+  <text x="26" y="237" fill="#fff" font-size="27" font-family="'Microsoft YaHei',sans-serif">Falcons官宣下放kyousuke和karrigan</text>
+</svg>

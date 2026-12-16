@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 300">
+  <rect width="690" height="300" fill="#101a28"/>
+  <text x="30" y="52" fill="#f0f2f8" font-size="30" font-weight="bold" font-family="'Microsoft YaHei',sans-serif">BUFF 每周市场报告</text>
+  <text x="30" y="84" fill="#8fa0bc" font-size="16" font-family="'Microsoft YaHei',sans-serif">印花板块交易量 +23% · 专栏</text>
+  <!-- 柱状图 -->
+  <g>
+    <rect x="60" y="220" width="46" height="40" rx="4" fill="#2c405c"/>
+    <rect x="140" y="196" width="46" height="64" rx="4" fill="#33506e"/>
+    <rect x="220" y="176" width="46" height="84" rx="4" fill="#3a6280"/>
+    <rect x="300" y="150" width="46" height="110" rx="4" fill="#4a7ba0"/>
+    <rect x="380" y="126" width="46" height="134" rx="4" fill="#5a90b8"/>
+    <rect x="460" y="100" width="46" height="160" rx="4" fill="#f0a020"/>
+  </g>
+  <!-- 上升折线 -->
+  <path d="M70 200 L160 172 L250 150 L330 124 L410 100 L490 66 L600 40" fill="none" stroke="#3fa66a" stroke-width="4"/>
+  <g fill="#3fa66a">
+    <circle cx="70" cy="200" r="5"/><circle cx="160" cy="172" r="5"/><circle cx="250" cy="150" r="5"/>
+    <circle cx="330" cy="124" r="5"/><circle cx="410" cy="100" r="5"/><circle cx="490" cy="66" r="5"/><circle cx="600" cy="40" r="5"/>
+  </g>
+  <text x="540" y="120" fill="#3fa66a" font-size="34" font-weight="bold" font-family="Arial">+23%</text>
+  <text x="540" y="150" fill="#7c8aa8" font-size="14" font-family="'Microsoft YaHei',sans-serif">印花板块周涨幅</text>
+</svg>

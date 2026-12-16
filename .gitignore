@@ -1,0 +1,4 @@
+node_modules/
+.trae-html-share-packages/
+.DS_Store
+*.log

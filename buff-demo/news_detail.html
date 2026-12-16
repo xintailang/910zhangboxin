@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  资讯详情页（文件名含 detail，无需在 index.html 加入口）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 资讯详情</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <a class="zbx_icon" data-icon="back" href="javascript:history.back()"></a>
+      <div class="zbx_header-title">资讯详情</div>
+      <a class="zbx_icon" data-icon="home" href="index.html"></a>
+    </div>
+  </header>
+  <main>
+    <div class="zbx_card" id="zbx_news_body" style="padding-bottom:20px">
+      <div style="padding:20px;color:#aaa">加载中...</div>
+    </div>
+  </main>
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html" class="zbx_active"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我</a>
+  </nav>
+  <script src="js/zbx_common.js"></script>
+  <script>
+    const zbx_id = new URLSearchParams(location.search).get('id');
+    async function zbx_init() {
+      const zbx_res = await zbx_request('/news/' + zbx_id);
+      if (zbx_res.code !== 0) return;
+      const n = zbx_res.data.detail;
+      document.title = n.zbx_title + ' - BUFF';
+      document.getElementById('zbx_news_body').innerHTML = `
+        <img src="${n.zbx_image}" style="width:100%;aspect-ratio:2.1/1;object-fit:cover;background:#222">
+        <div style="padding:16px">
+          <h2 style="font-size:19px;line-height:1.4">${n.zbx_title}</h2>
+          <div style="font-size:12px;color:#aaa;margin:10px 0 16px">${n.zbx_category} · ${n.zbx_author} · 浏览 ${n.zbx_views} · 👍 ${n.zbx_likes}</div>
+          <p style="font-size:14px;line-height:1.9;color:#444">${n.zbx_content}</p>
+          <div style="border-top:1px solid #eee;margin-top:20px;padding-top:14px;font-size:12px;color:#999">来源：BUFF资讯 · 本页面为课程模仿项目演示内容</div>
+        </div>`;
+    }
+    zbx_init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  个人中心页（我的）- 用户信息 + 交易菜单 + 服务入口
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 我</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header" style="background:linear-gradient(135deg,#4a6fe5,#5a8af5);border:none;color:#fff">
+    <div class="zbx_header-main">
+      <div class="zbx_header-title">我</div>
+      <div class="zbx_header-actions">
+        <span class="zbx_icon" data-icon="scan"></span>
+        <span class="zbx_icon" data-icon="gear" onclick="location.href='admin/index.html'"></span>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top:0">
+    <!-- 用户信息区 -->
+    <div class="zbx_profile-head" style="margin-top:-48px;padding-top:64px">
+      <canvas class="zbx_canvas-bg" id="zbx_profile_canvas"></canvas>
+      <div class="zbx_profile-user" style="position:relative;z-index:1">
+        <img id="zbx_avatar" src="images/avatar2.svg" alt="头像">
+        <div>
+          <div class="zbx_profile-name" id="zbx_name">未登录 <span class="zbx_user-level">Lv1</span></div>
+          <div class="zbx_steam-tip">Steam状态: <span id="zbx_steam">登录后查看</span></div>
+        </div>
+        <div class="zbx_sign-btn" onclick="zbx_toast('签到成功 +5积分')">今日未签到<br>签到</div>
+      </div>
+      <div class="zbx_profile-stats" style="position:relative;z-index:1">
+        <div><div class="zbx_num" id="zbx_balance">¥0.5</div><div class="zbx_txt">资金</div></div>
+        <div><div class="zbx_num" id="zbx_pending">¥0</div><div class="zbx_txt">待结算</div></div>
+        <div><div class="zbx_num" id="zbx_favs_num">12</div><div class="zbx_txt">收藏</div></div>
+      </div>
+    </div>
+
+    <!-- 我的交易 -->
+    <div class="zbx_card zbx_card-pad" style="margin-top:12px">
+      <div class="zbx_card-title">我的交易</div>
+      <div class="zbx_menu-grid" id="zbx_trade_menu"></div>
+    </div>
+
+    <!-- 邀请好友 -->
+    <div class="zbx_invite">
+      <h4>邀请好友</h4>
+      <p>邀请好友可以获得积分奖励，多邀多得</p>
+      <span style="position:absolute;right:10px;top:8px;font-size:40px">🎁</span>
+    </div>
+
+    <!-- 我的服务 -->
+    <div class="zbx_card zbx_card-pad">
+      <div class="zbx_card-title">我的服务</div>
+      <div class="zbx_menu-grid" id="zbx_service_menu"></div>
+    </div>
+
+    <div style="text-align:center;margin:16px 0">
+      <button class="zbx_btn zbx_btn-ghost zbx_btn-sm" onclick="zbx_logout()">退出登录</button>
+    </div>
+    <div style="height:10px"></div>
+  </main>
+
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html" class="zbx_active"><span class="zbx_icon" data-icon="user"></span>我<i class="zbx_nav-badge">4</i></a>
+  </nav>
+
+  <script src="js/zbx_common.js"></script>
+  <script>
+    const zbx_tradeItems = [
+      ['cart','我的购买'],['clock','我的租赁'],['tag','我的求购'],['chat','我的还价'],
+      ['chart','出售记录'],['clock','出租记录'],['chart','出售统计'],['chat','还价留言'],
+      ['fire','我的竞价'],['clock','急售记录'],['shield','赔偿记录'],['box','我的库存']
+    ];
+    const zbx_serviceItems = [
+      ['gift','省钱买游戏'],['fire','网络加速'],['star','我的积分'],['tag','权益与卡券'],
+      ['shield','安全中心'],['chat','帮助反馈'],['gear','后台管理'],['heart','关于BUFF']
+    ];
+    function zbx_render_menu(id, items, targetFn) {
+      document.getElementById(id).innerHTML = items.map(([icon, label]) =>
+        `<a class="zbx_menu-item" href="javascript:;" onclick="${targetFn}('${label}')">
+           <span class="zbx_icon" data-icon="${icon}"></span><span>${label}</span>
+         </a>`).join('');
+      zbx_render_icons(document.getElementById(id));
+    }
+    function zbx_menu_click(label) {
+      if (label === '我的库存') location.href = 'inventory.html';
+      else if (label === '后台管理') location.href = 'admin/index.html';
+      else zbx_toast(label + '：演示功能');
+    }
+
+    async function zbx_init() {
+      zbx_render_menu('zbx_trade_menu', zbx_tradeItems, 'zbx_menu_click');
+      zbx_render_menu('zbx_service_menu', zbx_serviceItems, 'zbx_menu_click');
+      zbx_canvas_particles(document.getElementById('zbx_profile_canvas'));
+      // 收藏数量（本地存储）
+      document.getElementById('zbx_favs_num').textContent = JSON.parse(localStorage.getItem('zbx_favs') || '[]').length;
+      // 已登录则从接口加载真实用户信息
+      if (zbx_is_login()) {
+        const zbx_res = await zbx_request('/profile', { silent: true });
+        if (zbx_res.code === 0) {
+          const u = zbx_res.data.user;
+          document.getElementById('zbx_name').innerHTML = `${u.zbx_nickname} <span class="zbx_user-level">Lv${u.zbx_level}</span>`;
+          document.getElementById('zbx_balance').textContent = '¥' + u.zbx_balance;
+          document.getElementById('zbx_steam').textContent = u.zbx_steam_id ? '已绑定' : '未绑定';
+          document.getElementById('zbx_avatar').src = u.zbx_avatar || 'images/avatar2.svg';
+          const zbx_user = zbx_get_user();
+          if (zbx_user) document.getElementById('zbx_name').innerHTML = `${zbx_user.nickname} <span class="zbx_user-level">Lv${zbx_user.level}</span>`;
+        }
+      } else {
+        document.querySelector('.zbx_sign-btn').onclick = () => location.href = 'login.html';
+      }
+    }
+    zbx_init();
+  </script>
+</body>
+</html>

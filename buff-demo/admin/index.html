@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  后台管理 - 仪表盘（图表数据来自 /api/admin/stats 真实接口）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF后台 - 仪表盘</title>
+  <link rel="stylesheet" href="../css/zbx_main.css">
+  <style>
+    body { max-width: none; padding: 0; background: #f0f2f5; }
+    .zbx_admin-shell { display: flex; min-height: 100vh; }
+    .zbx_side { width: 200px; background: #1e2330; color: #fff; flex-shrink: 0; padding-top: 18px; }
+    .zbx_side h3 { text-align: center; font-size: 19px; letter-spacing: 2px; padding: 8px 0 26px; color: #4a7bf0; }
+    .zbx_side a { display: block; padding: 13px 22px; color: #b8bec9; font-size: 14px; border-left: 3px solid transparent; }
+    .zbx_side a.zbx_active, .zbx_side a:hover { background: #2d3446; color: #fff; border-left-color: #4a7bf0; }
+    .zbx_main { flex: 1; padding: 22px 28px; min-width: 0; }
+    .zbx_top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .zbx_top h2 { font-size: 22px; }
+    .zbx_grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .zbx_stat { background: #fff; border-radius: 10px; padding: 20px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+    .zbx_stat .zbx_num { font-size: 30px; font-weight: 800; }
+    .zbx_stat .zbx_txt { font-size: 13px; color: #888; margin-top: 6px; }
+    .zbx_panel { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+    .zbx_panel h3 { font-size: 15px; margin-bottom: 14px; }
+    .zbx_charts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .zbx_bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+    .zbx_bar-row .zbx_label { width: 84px; text-align: right; color: #666; flex-shrink: 0; }
+    .zbx_bar-track { flex: 1; background: #f0f2f5; border-radius: 4px; height: 18px; overflow: hidden; }
+    .zbx_bar-fill { height: 100%; background: linear-gradient(90deg,#4a7bf0,#6a9af5); border-radius: 4px; transition: width .8s ease; }
+    .zbx_bar-val { width: 40px; color: #4a7bf0; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="zbx_admin-shell">
+    <aside class="zbx_side">
+      <h3>BUFF 管理</h3>
+      <a href="index.html" class="zbx_active">📊 仪表盘</a>
+      <a href="items.html">🔫 饰品管理</a>
+      <a href="news.html">📰 资讯管理</a>
+      <a href="users.html">👥 用户管理</a>
+      <a href="categories.html">🏷️ 分类管理</a>
+      <a href="../index.html">🌐 返回前台</a>
+      <a href="javascript:;" onclick="zbx_logout()">🚪 退出登录</a>
+    </aside>
+    <main class="zbx_main">
+      <div class="zbx_top">
+        <h2>仪表盘概览</h2>
+        <span style="color:#888;font-size:13px">数据实时来自后端接口</span>
+      </div>
+
+      <div class="zbx_grid4" id="zbx_stats"></div>
+
+      <div class="zbx_panel">
+        <h3>饰品分类分布（真实数据）</h3>
+        <div id="zbx_chart_cat" style="width:100%;height:240px"></div>
+      </div>
+
+      <div class="zbx_charts2">
+        <div class="zbx_panel">
+          <h3>各磨损等级均价（真实数据）</h3>
+          <canvas id="zbx_chart_price" style="width:100%;height:230px"></canvas>
+        </div>
+        <div class="zbx_panel">
+          <h3>新增饰品趋势（真实数据）</h3>
+          <div id="zbx_chart_trend" style="width:100%;height:230px"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/zbx_common.js"></script>
+  <script>
+    // 后台鉴权：未登录跳转登录页
+    if (!zbx_is_login()) { location.href = '../login.html'; }
+
+    async function zbx_init() {
+      const zbx_res = await zbx_request('/admin/stats', { silent: true });
+      if (zbx_res.code === 401) { location.href = '../login.html'; return; }
+      if (zbx_res.code !== 0) { zbx_toast(zbx_res.msg); return; }
+      const zbx_d = zbx_res.data;
+      console.log('[zbx dashboard]', zbx_d);
+
+      // 统计卡片
+      const zbx_labels = { items:'饰品总数', users:'用户总数', news:'资讯总数', orders:'交易订单' };
+      document.getElementById('zbx_stats').innerHTML = Object.keys(zbx_labels).map((k, i) => `
+        <div class="zbx_stat"><div class="zbx_num" style="color:${['#4a7bf0','#3ab54a','#f08020','#a05ad0'][i]}">${zbx_d.overview[k]}</div><div class="zbx_txt">${zbx_labels[k]}</div></div>
+      `).join('');
+
+      // 分类分布条形图（SVG）
+      const zbx_max = Math.max(...zbx_d.category.map((c) => c.zbx_value), 1);
+      document.getElementById('zbx_chart_cat').innerHTML = zbx_d.category.map((c) => `
+        <div class="zbx_bar-row"><span class="zbx_label">${c.zbx_name}</span>
+          <div class="zbx_bar-track"><div class="zbx_bar-fill" style="width:${c.zbx_value / zbx_max * 100}%"></div></div>
+          <span class="zbx_bar-val">${c.zbx_value}</span>
+        </div>`).join('');
+
+      // 均价柱状图（Canvas）
+      zbx_draw_price(zbx_d.price);
+      // 趋势折线图（SVG）
+      zbx_draw_trend(zbx_d.trend);
+    }
+
+    function zbx_draw_price(data) {
+      const cv = document.getElementById('zbx_chart_price');
+      const ctx = cv.getContext('2d');
+      const w = cv.width = cv.offsetWidth * 2, h = cv.height = 460;
+      ctx.scale(2, 2);
+      const W = w / 2, H = h / 2;
+      ctx.clearRect(0, 0, W, H);
+      const max = Math.max(...data.map((d) => d.zbx_value), 1);
+      const bw = (W - 40) / data.length;
+      data.forEach((d, i) => {
+        const bh = (d.zbx_value / max) * (H - 60);
+        const x = 30 + i * bw + bw * .15, y = H - 30 - bh;
+        const g = ctx.createLinearGradient(0, y, 0, H - 30);
+        g.addColorStop(0, '#4a7bf0'); g.addColorStop(1, '#9ab8f8');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, bw * .7, bh);
+        ctx.fillStyle = '#666'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(d.zbx_value), x + bw * .35, y - 4);
+        ctx.fillText(d.zbx_name.length > 4 ? d.zbx_name.slice(0, 4) : d.zbx_name, x + bw * .35, H - 12);
+      });
+    }
+
+    function zbx_draw_trend(data) {
+      const max = Math.max(...data.map((d) => d.zbx_value), 1);
+      const W = 400, H = 230;
+      const pts = data.map((d, i) => ({ x: 30 + i * (W - 50) / Math.max(1, data.length - 1), y: H - 30 - (d.zbx_value / max) * (H - 60), d }));
+      const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const area = line + ` L${pts[pts.length-1].x},${H-30} L${pts[0].x},${H-30} Z`;
+      document.getElementById('zbx_chart_trend').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">
+          <defs><linearGradient id="zbxGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7bf0" stop-opacity=".35"/><stop offset="1" stop-color="#4a7bf0" stop-opacity="0"/></linearGradient></defs>
+          <line x1="30" y1="${H-30}" x2="${W-20}" y2="${H-30}" stroke="#ddd"/>
+          <path d="${area}" fill="url(#zbxGrad)"/>
+          <path d="${line}" fill="none" stroke="#4a7bf0" stroke-width="2.5"/>
+          ${pts.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#fff" stroke="#4a7bf0" stroke-width="2"/><text x="${p.x}" y="${p.y-10}" font-size="10" fill="#666" text-anchor="middle">${p.d.zbx_value}</text><text x="${p.x}" y="${H-12}" font-size="10" fill="#999" text-anchor="middle">${p.d.zbx_date}</text>`).join('')}
+        </svg>`;
+    }
+
+    zbx_init();
+  </script>
+</body>
+</html>

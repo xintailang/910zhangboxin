@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  搜索结果页
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUFF - 搜索</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <a class="zbx_icon" data-icon="back" href="javascript:history.back()"></a>
+      <div class="zbx_searchbar" style="flex:1;margin:0">
+        <span class="zbx_icon" data-icon="search"></span>
+        <input id="zbx_kw" placeholder="搜索饰品" autofocus>
+      </div>
+      <button class="zbx_btn zbx_btn-sm" style="width:auto" onclick="zbx_do_search()">搜索</button>
+    </div>
+  </header>
+  <main>
+    <div class="zbx_count-tip" id="zbx_result_tip">输入关键词搜索饰品</div>
+    <div class="zbx_inv-grid" id="zbx_results"></div>
+  </main>
+  <nav class="zbx_nav">
+    <a href="index.html"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我</a>
+  </nav>
+  <script src="js/zbx_common.js"></script>
+  <script>
+    async function zbx_do_search() {
+      const zbx_kw = document.getElementById('zbx_kw').value.trim();
+      if (!zbx_kw) { zbx_toast('请输入关键词'); return; }
+      localStorage.setItem('zbx_history', JSON.stringify([...(new Set([zbx_kw, ...JSON.parse(localStorage.getItem('zbx_history')||'[]')]))].slice(0,10)));
+      const zbx_res = await zbx_request('/items/search?kw=' + encodeURIComponent(zbx_kw));
+      if (zbx_res.code !== 0) return;
+      document.getElementById('zbx_result_tip').textContent = `"${zbx_kw}" 共找到 ${zbx_res.data.total} 件饰品`;
+      document.getElementById('zbx_results').innerHTML = zbx_res.data.list.map((it) => `
+        <a class="zbx_inv-card zbx_fade-in" href="detail.html?id=${it.zbx_id}">
+          <img class="zbx_goods-img" src="${it.zbx_image}">
+          <div class="zbx_goods-info"><div class="zbx_goods-name">${it.zbx_name}</div>
+          <div class="zbx_goods-price">${zbx_price(it.zbx_price)}</div></div>
+        </a>`).join('') || '<div class="zbx_empty" style="grid-column:1/-1"><p>未找到相关饰品</p></div>';
+    }
+    document.getElementById('zbx_kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') zbx_do_search(); });
+    // 初始化时读取 URL 关键词
+    const zbx_initKw = new URLSearchParams(location.search).get('kw');
+    if (zbx_initKw) { document.getElementById('zbx_kw').value = zbx_initKw; zbx_do_search(); }
+  </script>
+</body>
+</html>

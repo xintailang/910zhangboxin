@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  内容/详情页 - 通过 URL 传参 id 加载饰品详情（一份模板对应多条数据）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BUFF - 饰品详情</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body style="padding-bottom:70px">
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <a class="zbx_icon" data-icon="back" href="javascript:history.back()"></a>
+      <div class="zbx_header-title">饰品详情</div>
+      <span class="zbx_icon" data-icon="heart" id="zbx_fav_btn" style="cursor:pointer"></span>
+    </div>
+  </header>
+
+  <main id="zbx_detail_body">
+    <div style="text-align:center;padding:40px;color:#aaa">加载中...</div>
+  </main>
+
+  <!-- 购买操作栏 -->
+  <div class="zbx_buy-bar">
+    <div style="font-size:11px;color:#999;line-height:1.3">最低价<br><b id="zbx_min_price" style="color:#f08020;font-size:14px">--</b></div>
+    <button class="zbx_btn" onclick="zbx_buy()">立即购买</button>
+    <button class="zbx_btn zbx_btn-ghost" style="flex:0.5" onclick="zbx_ai()">AI推荐</button>
+  </div>
+
+  <script src="js/zbx_common.js"></script>
+  <script>
+    const zbx_id = new URLSearchParams(location.search).get('id');
+
+    async function zbx_init() {
+      if (!zbx_id) { zbx_toast('缺少饰品id'); return; }
+      const zbx_res = await zbx_request('/items/' + zbx_id);
+      if (zbx_res.code !== 0) {
+        document.getElementById('zbx_detail_body').innerHTML = '<div class="zbx_empty">饰品不存在</div>';
+        return;
+      }
+      const zbx_d = zbx_res.data;
+      const zbx_it = zbx_d.detail;
+      document.title = zbx_it.zbx_name + ' - BUFF';
+      document.getElementById('zbx_min_price').textContent = zbx_price(zbx_it.zbx_price);
+
+      document.getElementById('zbx_detail_body').innerHTML = `
+        <img class="zbx_detail-img" src="${zbx_it.zbx_image}" alt="${zbx_it.zbx_name}">
+        <div class="zbx_detail-head">
+          <div class="zbx_detail-title">${zbx_it.zbx_name}</div>
+          <div class="zbx_detail-price">${zbx_price(zbx_it.zbx_price)}</div>
+          <div class="zbx_detail-tags">
+            <span>${zbx_it.zbx_category_name || '饰品'}</span>
+            <span>${zbx_it.zbx_wear}</span>
+            <span>${zbx_it.zbx_rarity}</span>
+            ${zbx_it.zbx_stattrak ? '<span>StatTrak™ 暗金</span>' : ''}
+          </div>
+        </div>
+        <div class="zbx_detail-section">
+          <h3>饰品参数</h3>
+          <div class="zbx_detail-row"><span class="zbx_key">磨损等级</span><span>${zbx_it.zbx_wear}</span></div>
+          <div class="zbx_detail-row"><span class="zbx_key">磨损值</span><span>${Number(zbx_it.zbx_float).toFixed(6)}</span></div>
+          <div class="zbx_detail-row"><span class="zbx_key">稀有度</span><span>${zbx_it.zbx_rarity}</span></div>
+          <div class="zbx_detail-row"><span class="zbx_key">成交数</span><span>${zbx_it.zbx_sales}</span></div>
+          <div class="zbx_detail-row"><span class="zbx_key">在售库存</span><span>${zbx_it.zbx_stock} 件</span></div>
+          <div class="zbx_detail-row"><span class="zbx_key">商品编号</span><span>#${zbx_it.zbx_id}</span></div>
+        </div>
+        <div class="zbx_detail-section">
+          <h3>饰品描述</h3>
+          <p style="font-size:13px;color:#666;line-height:1.7">${zbx_it.zbx_description || '暂无描述'}</p>
+        </div>
+        <div class="zbx_detail-section">
+          <h3>相关推荐</h3>
+          <div class="zbx_pair" style="margin:0">
+            ${zbx_d.related.map((r) => `
+              <a class="zbx_goods-card" href="detail.html?id=${r.zbx_id}">
+                <img class="zbx_goods-img" src="${r.zbx_image}">
+                <div class="zbx_goods-info">
+                  <div class="zbx_goods-name">${r.zbx_name}</div>
+                  <div class="zbx_goods-price">${zbx_price(r.zbx_price)}</div>
+                </div>
+              </a>`).join('') || '<p style="color:#aaa;font-size:13px">暂无相关推荐</p>'}
+          </div>
+        </div>
+        <div style="height:20px"></div>`;
+
+      // 收藏按钮（本地存储）
+      const zbx_favs = JSON.parse(localStorage.getItem('zbx_favs') || '[]');
+      if (zbx_favs.includes(Number(zbx_id))) document.getElementById('zbx_fav_btn').style.color = '#f04c4c';
+    }
+
+    function zbx_buy() {
+      if (!zbx_is_login()) { zbx_toast('请先登录'); setTimeout(() => location.href = 'login.html', 1000); return; }
+      zbx_toast('已加入购买流程，演示项目暂不实际扣款');
+    }
+
+    // 收藏（本地存储交互）
+    document.getElementById('zbx_fav_btn').addEventListener('click', (e) => {
+      const zbx_favs = JSON.parse(localStorage.getItem('zbx_favs') || '[]');
+      const zbx_idx = zbx_favs.indexOf(Number(zbx_id));
+      if (zbx_idx >= 0) { zbx_favs.splice(zbx_idx, 1); zbx_toast('已取消收藏'); e.currentTarget.style.color = ''; }
+      else { zbx_favs.push(Number(zbx_id)); zbx_toast('收藏成功'); e.currentTarget.style.color = '#f04c4c'; }
+      localStorage.setItem('zbx_favs', JSON.stringify(zbx_favs));
+    });
+
+    // LLM 智能推荐功能
+    async function zbx_ai() {
+      const zbx_res = await zbx_request('/ai/recommend', { method: 'POST', body: { category: 5, budget: 5000 } });
+      if (zbx_res.code === 0) {
+        zbx_toast(zbx_res.data.message, 3000);
+        console.log('[zbx AI]', zbx_res.data.list);
+      }
+    }
+
+    zbx_init();
+  </script>
+</body>
+</html>

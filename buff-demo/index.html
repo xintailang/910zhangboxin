@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!--
+  姓名：zhangboxin | 学号：24001010910 | 时间：2026-12-10 | 大模型：Tencent Hunyuan Hy
+  首页 - 网易BUFF模仿站
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BUFF - 首页</title>
+  <link rel="stylesheet" href="css/zbx_main.css">
+</head>
+<body>
+  <!-- 页头 -->
+  <header class="zbx_header">
+    <div class="zbx_header-main">
+      <div class="zbx_header-title">首页</div>
+      <div class="zbx_header-actions">
+        <span class="zbx_icon" data-icon="scan"></span>
+        <span class="zbx_icon" data-icon="bell" style="position:relative"><i class="zbx_badge-dot"></i></span>
+        <span class="zbx_icon" data-icon="gear"></span>
+      </div>
+    </div>
+    <nav class="zbx_tabs">
+      <a class="zbx_tab zbx_active" href="index.html">首页</a>
+      <a class="zbx_tab" href="list.html?sort=hot">急售竞价</a>
+      <a class="zbx_tab" href="list.html?sort=new">推荐</a>
+      <a class="zbx_tab" href="list.html?sort=new">最新上架</a>
+      <a class="zbx_tab" href="discover.html">热门关注</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 搜索栏 -->
+    <div class="zbx_searchbar" onclick="location.href='search.html'">
+      <span class="zbx_icon" data-icon="search"></span>
+      <input type="text" placeholder="搜索" readonly>
+      <span class="zbx_icon" data-icon="camera"></span>
+      <span class="zbx_icon" data-icon="scan"></span>
+      <span class="zbx_icon" data-icon="filter"></span>
+    </div>
+
+    <!-- 公告 -->
+    <div class="zbx_notice">
+      <span class="zbx_icon zbx_pulse" data-icon="shield"></span>
+      <span>撤销交易以免造成损失，为维护交易公平</span>
+      <span onclick="this.parentElement.style.display='none'">✕</span>
+    </div>
+
+    <!-- 分类四宫格 -->
+    <div class="zbx_grid-4" id="zbx_home_cats"></div>
+
+    <!-- 库存/趋势/热门 -->
+    <div class="zbx_card zbx_card-pad" style="padding:0">
+      <div style="display:flex;padding:12px 10px 4px;gap:16px;border-bottom:1px solid #f0f0f0">
+        <span style="font-weight:700">我的库存</span>
+        <span style="color:#999">整体趋势</span>
+        <span style="color:#999">热门分类</span>
+        <span style="margin-left:auto;color:#ccc;font-style:italic;font-weight:700">TREND</span>
+      </div>
+      <div class="zbx_triple">
+        <div>
+          <div class="zbx_label">总盈亏</div>
+          <div class="zbx_loss">-¥37.78</div>
+          <div class="zbx_label-sub">比昨日 -0.95%</div>
+          <div style="margin-top:10px;font-size:11px">购入价 ¥39.19<br>市场价 ¥22<br><span class="zbx_loss">盈亏 -¥17.19</span></div>
+        </div>
+        <div>
+          <div class="zbx_label">整体趋势</div>
+          <div class="zbx_loss">-0.95%</div>
+          <div class="zbx_label-sub">比昨日</div>
+          <canvas class="zbx_mini-chart" id="zbx_trend_canvas"></canvas>
+          <div class="zbx_label-sub" style="display:flex;justify-content:space-between"><span>11-25</span><span>12-03</span></div>
+        </div>
+        <div>
+          <div class="zbx_label">热门分类</div>
+          <div class="zbx_label-sub">比昨日 -0.7%</div>
+          <div class="zbx_hot-grid" style="margin-top:8px">
+            <div class="zbx_hot-cell"><span class="zbx_name">血猎手套</span><span class="zbx_rate">-4.82%</span></div>
+            <div class="zbx_hot-cell"><span class="zbx_name">挂件</span><span class="zbx_rate">-1.15%</span></div>
+            <div class="zbx_hot-cell"><span class="zbx_name">手枪</span><span class="zbx_rate">-1.11%</span></div>
+            <div class="zbx_hot-cell"><span class="zbx_name">M4A4</span><span class="zbx_rate">-2.64%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 热门搜索 / 热门关注 -->
+    <div class="zbx_pair" style="margin-top:14px">
+      <div style="background:#fff8ec;border-radius:10px;padding:12px">
+        <div style="font-size:16px;font-weight:800;font-style:italic;color:#c88a30">TRENDING 热门搜索</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <div><img src="images/skin-ak47-red.png" style="width:100%;border-radius:4px"><div style="color:#f08020;font-weight:700">¥ 3750</div></div>
+          <div><img src="images/skin-m4a1s.png" style="width:100%;border-radius:4px"><div style="color:#f08020;font-weight:700">¥ 24</div></div>
+        </div>
+      </div>
+      <div style="background:#f0f8ff;border-radius:10px;padding:12px">
+        <div style="font-size:16px;font-weight:800;font-style:italic;color:#4a7bf0">WATCHED 热门关注</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <div><img src="images/skin-glove-blood.png" style="width:100%;border-radius:4px"><div style="color:#f08020;font-weight:700">¥ 15780</div></div>
+          <div><img src="images/skin-awp-asimov.png" style="width:100%;border-radius:4px"><div style="color:#f08020;font-weight:700">¥ 4488</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;color:#ccc;letter-spacing:6px;font-size:12px;margin:4px 0 14px">● ○ ○ ○ ○</div>
+
+    <!-- 急售竞价 -->
+    <div class="zbx_section-title">急售竞价 <small><a href="list.html" style="border:1px solid #ddd;border-radius:12px;padding:2px 8px;font-style:normal;font-weight:400">查看更多</a></small></div>
+    <div class="zbx_scroll-x" id="zbx_home_hot"></div>
+
+    <!-- 全站页面入口 -->
+    <div class="zbx_card zbx_card-pad" style="margin-top:6px">
+      <div class="zbx_card-title">全站页面导航</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px">
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="index.html">首页</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="discover.html">发现</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="list.html">饰品市场(列表)</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="search.html">搜索</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="inventory.html">库存</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="store.html">店铺</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="profile.html">个人中心</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="login.html">登录</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="register.html">注册</a>
+        <a class="zbx_filter-btn" style="border:1px solid #ddd;padding:5px 10px;border-radius:14px" href="admin/index.html">后台管理</a>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="zbx_nav">
+    <a href="index.html" class="zbx_active"><span class="zbx_icon" data-icon="home"></span>BUFF</a>
+    <a href="discover.html"><span class="zbx_icon" data-icon="compass"></span>发现</a>
+    <a href="inventory.html"><span class="zbx_icon" data-icon="box"></span>库存</a>
+    <a href="store.html"><span class="zbx_icon" data-icon="store"></span>店铺</a>
+    <a href="profile.html"><span class="zbx_icon" data-icon="user"></span>我<i class="zbx_nav-badge">4</i></a>
+  </nav>
+
+  <script src="js/zbx_common.js"></script>
+  <script>
+    // 首页数据驱动渲染
+    async function zbx_init_home() {
+      const zbx_res = await zbx_request('/home');
+      if (zbx_res.code !== 0) return;
+      const zbx_d = zbx_res.data;
+      // 分类四宫格
+      const zbx_catColors = ['cat-sticker.png','cat-filter.png','cat-collection.png','cat-major.png'];
+      document.getElementById('zbx_home_cats').innerHTML = zbx_d.categories.map((c, i) => `
+        <a class="zbx_item" href="list.html?category=${c.zbx_id}">
+          <img src="images/${zbx_catColors[i % 4]}">
+          <span class="zbx_label" style="background:${c.zbx_color}cc;padding:2px 6px;border-radius:3px;width:100%;text-align:center">${c.zbx_name}</span>
+        </a>`).join('');
+      // 急售竞价横滑
+      document.getElementById('zbx_home_hot').innerHTML = zbx_d.hot.map((it, i) => `
+        <a class="zbx_goods-card" href="detail.html?id=${it.zbx_id}">
+          <div class="zbx_goods-img-wrap">
+            <span class="zbx_goods-tag">${i % 2 ? '特殊磨损' : '急售'}</span>
+            <img class="zbx_goods-img" src="${it.zbx_image}">
+            <span class="zbx_goods-tag" style="left:auto;right:6px;top:auto;bottom:6px;background:#f08020">${(i % 3 + 3)}分钟后截止</span>
+          </div>
+          <div class="zbx_goods-info">
+            <div class="zbx_goods-name">${it.zbx_name}</div>
+            <div class="zbx_goods-price">${zbx_price(it.zbx_price)}</div>
+            <div class="zbx_goods-meta"><span>${it.zbx_sales + 3}人出价</span><span>${it.zbx_stock}件</span></div>
+          </div>
+        </a>`).join('');
+      // Canvas 趋势小图
+      zbx_draw_trend();
+    }
+
+    function zbx_draw_trend() {
+      const zbx_cv = document.getElementById('zbx_trend_canvas');
+      if (!zbx_cv) return;
+      const zbx_ctx = zbx_cv.getContext('2d');
+      zbx_cv.width = zbx_cv.offsetWidth * 2; zbx_cv.height = 80;
+      zbx_ctx.scale(2, 2);
+      const zbx_w = zbx_cv.offsetWidth;
+      const zbx_pts = [30,35,33,40,38,45,42,48,44,40,36,32];
+      zbx_ctx.beginPath();
+      zbx_ctx.moveTo(0, 40);
+      zbx_pts.forEach((v, i) => zbx_ctx.lineTo(i * zbx_w / (zbx_pts.length - 1), v));
+      zbx_ctx.strokeStyle = '#4a7bf0'; zbx_ctx.lineWidth = 2; zbx_ctx.stroke();
+      zbx_ctx.lineTo(zbx_w, 40); zbx_ctx.lineTo(0, 40);
+      zbx_ctx.fillStyle = 'rgba(74,123,240,.1)'; zbx_ctx.fill();
+    }
+
+    zbx_init_home();
+  </script>
+</body>
+</html>
