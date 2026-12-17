@@ -9,9 +9,9 @@
   <title>BUFF后台 - 用户管理</title>
   <link rel="stylesheet" href="../css/zbx_main.css">
 </head>
-<body>
-  <div class="zbx_admin-shell" style="display:flex;min-height:100vh">
-    <aside class="zbx_side" style="width:200px;background:#1e2330;color:#fff;flex-shrink:0;padding-top:18px">
+<body class="zbx_admin-page">
+  <div class="zbx_admin-shell">
+    <aside class="zbx_side">
       <h3 style="text-align:center;font-size:19px;letter-spacing:2px;padding:8px 0 26px;color:#4a7bf0">BUFF 管理</h3>
       <a href="index.html" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">📊 仪表盘</a>
       <a href="items.html" class="" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🔫 饰品管理</a>
@@ -21,7 +21,7 @@
       <a href="../index.html" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🌐 返回前台</a>
       <a href="javascript:;" onclick="zbx_logout()" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🚪 退出登录</a>
     </aside>
-    <main style="flex:1;padding:22px 28px;min-width:0;background:#f0f2f5">
+    <main>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
         <h2 style="font-size:22px">用户管理</h2>
         <span style="font-size:13px;color:#888">共 <b id="zbx_total">0</b> 条记录</span>

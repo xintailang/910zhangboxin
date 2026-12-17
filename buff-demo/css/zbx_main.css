@@ -370,3 +370,35 @@ ul, ol { list-style: none; }
 
 /* ========== 工具条 ========== */
 .zbx_toolbar-bottom { display: flex; gap: 8px; padding: 10px 14px; }
+
+/* ========== 后台管理（PC 端布局） ========== */
+body.zbx_admin-page {
+  max-width: none; margin: 0; padding-bottom: 0;
+  background: #f0f2f5; overflow-x: auto;
+}
+body.zbx_admin-page .zbx_admin-shell { display: flex; min-height: 100vh; }
+body.zbx_admin-page .zbx_side {
+  width: 220px; flex-shrink: 0; background: #1e2330; color: #fff;
+  padding-top: 18px; position: sticky; top: 0; align-self: flex-start;
+  height: 100vh; overflow-y: auto;
+}
+body.zbx_admin-page .zbx_side h3 {
+  text-align: center; font-size: 19px; letter-spacing: 2px;
+  padding: 8px 0 26px; color: #4a7bf0;
+}
+body.zbx_admin-page .zbx_side a {
+  display: block; padding: 13px 22px; color: #b8bec9; font-size: 14px;
+  border-left: 3px solid transparent;
+}
+body.zbx_admin-page .zbx_side a.zbx_active,
+body.zbx_admin-page .zbx_side a:hover { background: #2d3446; color: #fff; border-left-color: #4a7bf0; }
+body.zbx_admin-page main { flex: 1; padding: 24px 32px; min-width: 0; }
+body.zbx_admin-page .zbx_table { font-size: 13.5px; }
+body.zbx_admin-page .zbx_table th,
+body.zbx_admin-page .zbx_table td { padding: 12px 10px; }
+body.zbx_admin-page .zbx_table img { width: 64px; height: 44px; object-fit: contain; background: #1c1c1e; }
+body.zbx_admin-page .zbx_modal { max-width: 560px; }
+@media (max-width: 900px) {
+  body.zbx_admin-page .zbx_side { width: 160px; }
+  body.zbx_admin-page main { padding: 16px; }
+}

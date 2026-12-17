@@ -9,9 +9,9 @@
   <title>BUFF后台 - 饰品管理</title>
   <link rel="stylesheet" href="../css/zbx_main.css">
 </head>
-<body>
-  <div class="zbx_admin-shell" style="display:flex;min-height:100vh">
-    <aside class="zbx_side" style="width:200px;background:#1e2330;color:#fff;flex-shrink:0;padding-top:18px">
+<body class="zbx_admin-page">
+  <div class="zbx_admin-shell">
+    <aside class="zbx_side">
       <h3 style="text-align:center;font-size:19px;letter-spacing:2px;padding:8px 0 26px;color:#4a7bf0">BUFF 管理</h3>
       <a href="index.html" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">📊 仪表盘</a>
       <a href="items.html" class="zbx_active" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🔫 饰品管理</a>
@@ -21,7 +21,7 @@
       <a href="../index.html" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🌐 返回前台</a>
       <a href="javascript:;" onclick="zbx_logout()" style="display:block;padding:13px 22px;color:#b8bec9;font-size:14px">🚪 退出登录</a>
     </aside>
-    <main style="flex:1;padding:22px 28px;min-width:0;background:#f0f2f5">
+    <main>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
         <h2 style="font-size:22px">饰品管理</h2>
         <span style="font-size:13px;color:#888">共 <b id="zbx_total">0</b> 条记录</span>
@@ -55,11 +55,17 @@
   <script src="../js/zbx_common.js"></script>
   <script src="../js/zbx_admin.js"></script>
   <script>
-    zbx_create_admin({
-      api: 'items', title: '饰品管理',
-      columns: [{"key":"zbx_id","label":"ID"},{"key":"zbx_image","label":"图片","render":(r)=>`<img src='${r.zbx_image}'>`},{"key":"zbx_name","label":"名称"},{"key":"zbx_wear","label":"磨损"},{"key":"zbx_price","label":"价格","render":(r)=>`¥${Number(r.zbx_price).toFixed(2)}`},{"key":"zbx_rarity","label":"稀有度"},{"key":"zbx_stock","label":"库存"}],
-      form: [{"key":"zbx_name","label":"饰品名称","type":"text"},{"key":"zbx_category_id","label":"分类ID","type":"number"},{"key":"zbx_wear","label":"磨损等级","type":"text"},{"key":"zbx_price","label":"价格","type":"number"},{"key":"zbx_image","label":"图片路径","type":"text"},{"key":"zbx_rarity","label":"稀有度","type":"text"},{"key":"zbx_stock","label":"库存","type":"number"},{"key":"zbx_description","label":"描述","type":"textarea"}]
-    });
+    // 分类下拉取自真实分类表，避免手填分类 ID 造成前台查不到
+    (async () => {
+      const zbx_cat_res = await zbx_request('/admin/categories?page=1&size=50&kw=', { silent: true });
+      const zbx_cat_list = zbx_cat_res.code === 0 && zbx_cat_res.data ? zbx_cat_res.data.list : [];
+      const zbx_cat_opts = zbx_cat_list.map((zbx_c) => ({ v: zbx_c.zbx_id, t: zbx_c.zbx_id + ' · ' + zbx_c.zbx_name }));
+      zbx_create_admin({
+        api: 'items', title: '饰品管理',
+        columns: [{"key":"zbx_id","label":"ID"},{"key":"zbx_image","label":"图片","render":(r)=>`<img src='${r.zbx_image}'>`},{"key":"zbx_name","label":"名称"},{"key":"zbx_wear","label":"磨损"},{"key":"zbx_price","label":"价格","render":(r)=>`¥${Number(r.zbx_price).toFixed(2)}`},{"key":"zbx_rarity","label":"稀有度"},{"key":"zbx_stock","label":"库存"}],
+        form: [{"key":"zbx_name","label":"饰品名称","type":"text"},{"key":"zbx_category_id","label":"所属分类","type":"select","options": zbx_cat_opts},{"key":"zbx_wear","label":"磨损等级","type":"text"},{"key":"zbx_price","label":"价格","type":"number"},{"key":"zbx_image","label":"图片路径（如 /images/skin-ak47-red.png）","type":"text"},{"key":"zbx_rarity","label":"稀有度","type":"text"},{"key":"zbx_stock","label":"库存","type":"number"},{"key":"zbx_description","label":"描述","type":"textarea"}]
+      });
+    })();
   </script>
 </body>
 </html>
